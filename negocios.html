@@ -1,27 +1,28 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>José Zenteno: webs y sistemas para tu negocio</title>
-<meta name="description" content="Te armo la web o el sistema que tu negocio necesita. Soy José Zenteno, programador de Pilar. Contame qué necesitás y te respondo yo.">
+<meta name="description" content="Soy José Zenteno, programador de Pilar. Hago webs, catálogos y sistemas de pedidos o turnos. Contame qué necesitás y te paso una propuesta.">
 <meta name="author" content="José Luis Zenteno Murillo">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="José Zenteno">
 <meta property="og:title" content="José Zenteno: webs y sistemas para tu negocio">
-<meta property="og:description" content="Dejá el cuaderno, el Excel y el WhatsApp explotado. Web o sistema a medida para tu negocio.">
+<meta property="og:description" content="Webs, catálogos y sistemas a medida para tu negocio. Mirá cómo funciona ZUNOX 3D y contame qué necesitás por WhatsApp para que te pase una propuesta.">
 <meta property="og:url" content="https://josezenteno.dev/negocios.html">
 <meta property="og:image" content="https://josezenteno.dev/Imagenes/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="José Zenteno, desarrollador backend, junto a las tecnologías que usa">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://josezenteno.dev/negocios.html">
 <meta name="theme-color" content="#0A0F1C">
 <link rel="icon" href="iconos/Logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="preload" href="Fuentes/AsusRog-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="Css/marca.css">
 <link rel="stylesheet" href="Css/negocios.css">
@@ -32,6 +33,84 @@
 </style>
 </head>
 <body>
+<div class="pagina__fallback fondo-estatico" aria-hidden="true">
+      <pre>app.MapPost("/pedidos", async (Pedido p, Db db) =&gt; {
+    await db.GuardarAsync(p);
+    return Results.Created($"/pedidos/{p.Id}", p);
+});
+
+SELECT c.Nombre, p.Estado
+FROM Pedidos p JOIN Clientes c ON c.Id = p.ClienteId
+WHERE p.Estado = 'En preparación'
+ORDER BY p.Fecha DESC;
+
+@GetMapping("/productos")
+public List&lt;Producto&gt; listar() {
+    return repo.findAll();
+}
+
+app.MapGet("/pedidos/{id:int}", async (int id, Db db) =&gt; {
+    var pedido = await db.Pedidos.FindAsync(id);
+    return pedido is null
+        ? Results.NotFound()
+        : Results.Ok(pedido);
+});
+
+SELECT c.Id, c.Nombre, COUNT(p.Id) AS Cantidad
+FROM Clientes c
+LEFT JOIN Pedidos p ON p.ClienteId = c.Id
+GROUP BY c.Id, c.Nombre
+ORDER BY Cantidad DESC;
+
+public record ProductoDto(int Id, string Nombre, decimal Precio);
+
+app.MapGet("/productos", async (Db db) =&gt;
+    await db.Productos
+        .Where(p =&gt; p.Stock &gt; 0)
+        .OrderBy(p =&gt; p.Nombre)
+        .Select(p =&gt; new ProductoDto(p.Id, p.Nombre, p.Precio))
+        .ToListAsync()
+);
+
+UPDATE Pedidos
+SET Estado = 'Listo'
+WHERE Id = @pedidoId AND Estado = 'En preparación';
+
+@GetMapping("/productos/{id}")
+public ResponseEntity&lt;Producto&gt; buscar(@PathVariable Long id) {
+    return repo.findById(id)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -&gt; ResponseEntity.notFound().build());
+}
+
+SELECT p.Id, SUM(d.Cantidad * d.Precio) AS Total
+FROM Pedidos p
+JOIN DetallePedido d ON d.PedidoId = p.Id
+WHERE p.Fecha &gt;= CURRENT_DATE - INTERVAL '30 days'
+GROUP BY p.Id
+ORDER BY p.Id DESC;
+
+app.MapGet("/clientes/{id:int}/pedidos", async (int id, Db db) =&gt;
+    await db.Pedidos
+        .Where(p =&gt; p.ClienteId == id)
+        .OrderByDescending(p =&gt; p.Fecha)
+        .ToListAsync()
+);
+
+SELECT Id, Nombre, Precio
+FROM Productos
+WHERE Stock &gt; 0
+ORDER BY Nombre
+LIMIT 20;
+
+CREATE INDEX idx_pedidos_cliente_fecha
+ON Pedidos (ClienteId, Fecha DESC);
+
+SELECT Estado, COUNT(*) AS Cantidad
+FROM Pedidos
+GROUP BY Estado
+ORDER BY Cantidad DESC;</pre>
+</div>
 <canvas id="codigo3d" class="fondo-codigo" data-modo="pagina" aria-hidden="true"></canvas>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
@@ -49,8 +128,9 @@
         <a class="nav__link" href="#proceso">Cómo trabajo</a>
         <a class="nav__link" href="#faq">Preguntas</a>
         <a class="nav__link nav__link--portafolio" href="index.html">Portafolio</a>
+        <a class="nav__link nav__cta--compacta btn btn--primario" href="#cotizar">Cotizá tu proyecto</a>
       </nav>
-      <a class="btn btn--primario nav__cta" href="#cotizar">Cotizá</a>
+      <a class="btn btn--primario nav__cta" href="#cotizar">Cotizá tu proyecto</a>
     </div>
   </div>
 </header>
@@ -58,19 +138,6 @@
 <main id="contenido">
 
   <section class="hero" id="inicio" aria-labelledby="hero-titulo">
-    <div class="hero__fallback" aria-hidden="true">
-      <pre>app.MapPost("/pedidos", async (Pedido p, Db db) =&gt; {
-    await db.GuardarAsync(p);
-    return Results.Created($"/pedidos/{p.Id}", p);
-});
-
-SELECT c.Nombre, p.Estado
-FROM Pedidos p JOIN Clientes c ON c.Id = p.ClienteId
-WHERE p.Estado = 'En preparación';
-
-@GetMapping("/productos")
-public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
-    </div>
     <div class="contenedor hero__contenido">
       <p class="hero__kicker">Soy José Zenteno, programador de Pilar</p>
       <h1 class="hero__titulo" id="hero-titulo">Webs y sistemas a medida para tu negocio</h1>
@@ -84,95 +151,106 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
   <section class="seccion" id="problemas" aria-labelledby="problemas-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera">
+      <header class="seccion__cabecera" data-reveal>
         <h2 class="seccion__titulo" id="problemas-titulo">¿Te pasa esto?</h2>
         <p class="seccion__bajada">Casi nunca faltan clientes: lo que se pierde es tiempo y ventas en el día a día. Tocá la que más se parezca a tu caso.</p>
       </header>
-      <ul class="problemas">
+      <ul class="problemas" data-reveal>
         <li>
-          <button type="button" class="problema" data-solucion="sistema">
+          <a href="#cotizar" class="problema" data-solucion="sistema">
             <span class="problema__titulo">Todo en papel o en un cuaderno</span>
             <span class="problema__texto">Un pedido se pierde, una seña no se anota y nadie sabe bien qué se debe.</span>
             <span class="problema__solucion"><strong>Se resuelve con:</strong> un sistema simple para cargar pedidos y clientes.</span>
             <span class="problema__accion">Cotizalo <svg class="btn__flecha" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </button>
+          </a>
         </li>
         <li>
-          <button type="button" class="problema" data-solucion="catalogo">
+          <a href="#cotizar" class="problema" data-solucion="catalogo">
             <span class="problema__titulo">El WhatsApp explota</span>
             <span class="problema__texto">Consultas, pedidos y reclamos mezclados en el mismo chat. Algo siempre queda sin responder.</span>
             <span class="problema__solucion"><strong>Se resuelve con:</strong> un catálogo o formulario que ordena las consultas antes de que lleguen.</span>
             <span class="problema__accion">Cotizalo <svg class="btn__flecha" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </button>
+          </a>
         </li>
         <li>
-          <button type="button" class="problema" data-solucion="sistema">
+          <a href="#cotizar" class="problema" data-solucion="sistema">
             <span class="problema__titulo">«¿Y mi pedido cómo va?»</span>
             <span class="problema__texto">Respondés la misma pregunta diez veces por día en vez de trabajar.</span>
             <span class="problema__solucion"><strong>Se resuelve con:</strong> un link de seguimiento donde el cliente ve en qué estado está su pedido.</span>
             <span class="problema__accion">Cotizalo <svg class="btn__flecha" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </button>
+          </a>
         </li>
         <li>
-          <button type="button" class="problema" data-solucion="web">
+          <a href="#cotizar" class="problema" data-solucion="web">
             <span class="problema__titulo">No tenés web, o nadie la encuentra</span>
             <span class="problema__texto">Si alguien te busca en Google y no aparecés, le compra a otro.</span>
             <span class="problema__solucion"><strong>Se resuelve con:</strong> una web propia que muestre lo que hacés y reciba consultas.</span>
             <span class="problema__accion">Cotizalo <svg class="btn__flecha" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          </button>
+          </a>
         </li>
       </ul>
+      <div class="comparador" data-comparador data-reveal>
+        <h3>El mismo pedido, de dos formas</h3>
+        <p>Ejemplo: te encargan una pieza impresa en 3D.</p>
+        <div class="comparador__controles" role="group" aria-label="Cómo gestionás el pedido" data-comparador-controles hidden>
+          <button class="btn btn--secundario" type="button" aria-controls="pedido-a-mano" aria-pressed="true">A mano</button>
+          <button class="btn btn--secundario" type="button" aria-controls="pedido-con-sistema" aria-pressed="false">Con un sistema</button>
+        </div>
+        <div class="comparador__opciones">
+          <div class="comparador__opcion comparador__opcion--manual" id="pedido-a-mano">
+            <h4>A mano</h4>
+            <ol class="comparador__pasos" role="list">
+              <li><span class="comparador__numero" aria-hidden="true">1</span><span>El pedido llega por WhatsApp.</span></li>
+              <li><span class="comparador__numero" aria-hidden="true">2</span><span>Lo anotás en el cuaderno.</span></li>
+              <li><span class="comparador__numero" aria-hidden="true">3</span><span>El cliente pregunta cómo va.</span></li>
+              <li><span class="comparador__numero" aria-hidden="true">4</span><span>Buscás el pedido en el chat.</span></li>
+            </ol>
+          </div>
+          <div class="comparador__opcion comparador__opcion--sistema" id="pedido-con-sistema">
+            <h4>Con un sistema</h4>
+            <ol class="comparador__pasos" role="list">
+              <li><span class="comparador__numero" aria-hidden="true">1</span><span>Cargás el pedido una vez.</span></li>
+              <li><span class="comparador__numero" aria-hidden="true">2</span><span>Cambiás el estado cuando avanza.</span></li>
+              <li><span class="comparador__numero" aria-hidden="true">3</span><span>Al cliente le llega un mail.</span></li>
+              <li><span class="comparador__numero" aria-hidden="true">4</span><span>El cliente mira el estado en su link.</span></li>
+            </ol>
+          </div>
+        </div>
+        <a class="btn btn--primario" href="#cotizar">Cotizá tu proyecto</a>
+      </div>
     </div>
   </section>
 
   <section class="seccion" id="servicios" aria-labelledby="servicios-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera">
+      <header class="seccion__cabecera" data-reveal>
         <h2 class="seccion__titulo" id="servicios-titulo">Cómo te puedo ayudar</h2>
         <p class="seccion__bajada">Seis cosas que hago. El plazo y el precio te los paso por escrito, en la propuesta.</p>
       </header>
-      <ul class="servicios">
-        <li>
-          <article class="servicio">
-            <h3 class="servicio__titulo">Web para tu negocio</h3>
-            <p class="servicio__texto">Tu web propia, que muestre lo que hacés y reciba consultas.</p>
-            <p class="servicio__ideal"><strong>Ideal si:</strong> hoy nadie te encuentra en Google.</p>
-          </article>
+      <ul class="servicios" role="list" data-reveal>
+        <li class="servicio">
+          <h3 class="servicio__titulo">Web para tu negocio</h3>
+          <p class="servicio__texto">Tu web propia, que muestre lo que hacés y reciba consultas.</p>
         </li>
-        <li>
-          <article class="servicio">
-            <h3 class="servicio__titulo">Catálogo online</h3>
-            <p class="servicio__texto">Tus productos ordenados por categoría, listos para compartir por link.</p>
-            <p class="servicio__ideal"><strong>Ideal si:</strong> mandás fotos y precios por WhatsApp todo el día.</p>
-          </article>
+        <li class="servicio">
+          <h3 class="servicio__titulo">Catálogo online</h3>
+          <p class="servicio__texto">Tus productos ordenados por categoría, listos para compartir por link.</p>
         </li>
-        <li>
-          <article class="servicio">
-            <h3 class="servicio__titulo">Sistema de pedidos o turnos</h3>
-            <p class="servicio__texto">Un panel para cargar y seguir pedidos o turnos, con mails automáticos.</p>
-            <p class="servicio__ideal"><strong>Ideal si:</strong> llevás todo en papel o en un Excel que ya no da más.</p>
-          </article>
+        <li class="servicio">
+          <h3 class="servicio__titulo">Sistema de pedidos o turnos</h3>
+          <p class="servicio__texto">Un panel para cargar y seguir pedidos o turnos, con mails automáticos.</p>
         </li>
-        <li>
-          <article class="servicio">
-            <h3 class="servicio__titulo">Administración de clientes</h3>
-            <p class="servicio__texto">Clientes, pedidos y estados en un solo lugar, con link de seguimiento.</p>
-            <p class="servicio__ideal"><strong>Ideal si:</strong> te preguntan seguido en qué quedó cada cosa.</p>
-          </article>
+        <li class="servicio">
+          <h3 class="servicio__titulo">Administración de clientes</h3>
+          <p class="servicio__texto">Clientes, pedidos y estados en un solo lugar, con link de seguimiento.</p>
         </li>
-        <li>
-          <article class="servicio">
-            <h3 class="servicio__titulo">App Android simple</h3>
-            <p class="servicio__texto">Una app hecha solo para tu negocio, que se instala en los celulares de tu equipo.</p>
-            <p class="servicio__ideal"><strong>Ideal si:</strong> tu equipo trabaja en la calle y necesita el celular.</p>
-          </article>
+        <li class="servicio">
+          <h3 class="servicio__titulo">App Android simple</h3>
+          <p class="servicio__texto">Una app hecha solo para tu negocio, que se instala en los celulares de tu equipo.</p>
         </li>
-        <li>
-          <article class="servicio">
-            <h3 class="servicio__titulo">Base de datos o algo a medida</h3>
-            <p class="servicio__texto">Tu información ordenada y fácil de consultar, en vez de diez planillas sueltas.</p>
-            <p class="servicio__ideal"><strong>Ideal si:</strong> tenés un problema y no sabés si se resuelve con software.</p>
-          </article>
+        <li class="servicio">
+          <h3 class="servicio__titulo">Base de datos o algo a medida</h3>
+          <p class="servicio__texto">Tu información ordenada y fácil de consultar, en vez de diez planillas sueltas.</p>
         </li>
       </ul>
     </div>
@@ -180,13 +258,13 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
   <section class="seccion" id="caso" aria-labelledby="caso-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera">
+      <header class="seccion__cabecera" data-reveal>
         <h2 class="seccion__titulo" id="caso-titulo">Proyecto en uso: ZUNOX 3D</h2>
-        <p class="seccion__bajada"><span class="badge badge--produccion"><span class="badge__punto" aria-hidden="true"></span>En producción</span> Un negocio real de impresión 3D lo usa. Lo hicimos entre tres, como TechIntoBios.</p>
+        <p class="seccion__bajada"><span class="badge badge--produccion"><span class="badge__punto" aria-hidden="true"></span>En producción</span> Un negocio real de impresión 3D lo usa. Lo hicimos entre tres, como <a href="https://github.com/TechIntoBios" target="_blank" rel="noopener noreferrer">TechIntoBios</a>. Los tres trabajamos en todo.</p>
       </header>
-      <div class="caso">
+      <div class="caso" data-reveal>
         <div class="carrusel" data-carrusel role="group" aria-roledescription="carrusel" aria-label="Capturas de ZUNOX 3D">
-          <div class="carrusel__pista">
+          <div class="carrusel__pista" tabindex="0" aria-label="Capturas, desplazate para ver más">
           <figure class="carrusel__slide">
             <img src="Imagenes/web/zunox-inicio.webp" alt="Inicio de ZUNOX 3D con el botón para ver el catálogo" width="1400" height="871">
             <figcaption>Inicio del sitio.</figcaption>
@@ -208,8 +286,8 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
             <figcaption>Mail automático cuando cambia el estado.</figcaption>
           </figure>
           </div>
-          <button type="button" class="carrusel__btn carrusel__btn--prev" data-carrusel-prev aria-label="Captura anterior"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" class="carrusel__btn carrusel__btn--next" data-carrusel-next aria-label="Captura siguiente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button type="button" hidden class="carrusel__btn carrusel__btn--prev" data-carrusel-prev aria-label="Captura anterior"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" hidden class="carrusel__btn carrusel__btn--next" data-carrusel-next aria-label="Captura siguiente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
         <ol class="caso__pasos">
           <li class="caso__paso">
@@ -232,7 +310,7 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
   <section class="seccion seccion--cotizar" id="cotizar" aria-labelledby="cotizar-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera">
+      <header class="seccion__cabecera" data-reveal>
         <h2 class="seccion__titulo" id="cotizar-titulo">Cotizá tu proyecto</h2>
         <p class="seccion__bajada">Cuatro preguntas, solo tocando opciones. Al final ves qué te recomiendo y me mandás el resumen por WhatsApp o por mail. Sin compromiso.</p>
       </header>
@@ -286,9 +364,9 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
         <p class="cotizador__error" data-error role="alert" hidden></p>
         <div class="cotizador__nav solo-js">
           <button type="button" class="btn btn--secundario" data-atras hidden>Atrás</button>
-          <button type="button" class="btn btn--primario" data-siguiente hidden>Siguiente</button>
+          <button type="button" class="btn btn--formulario" data-siguiente hidden>Siguiente</button>
         </div>
-        <noscript><p class="cotizador__nojs">Sin JavaScript no puedo armar el resumen. Escribime directo por <a href="https://wa.me/5491124080590" rel="noopener noreferrer">WhatsApp</a> o por <a href="mailto:zentenojose123456@gmail.com">mail</a>.</p></noscript>
+        <p class="cotizador__nojs">Para pedir una cotización, escribime por <a href="https://wa.me/5491124080590" rel="noopener noreferrer">WhatsApp</a> o por <a href="mailto:zentenojose123456@gmail.com">mail</a>.</p>
         <section class="resultado" id="resultado" hidden aria-labelledby="resultado-titulo">
           <h3 class="resultado__titulo" id="resultado-titulo" tabindex="-1">Listo. Esto es lo que me vas a mandar:</h3>
           <ul class="resultado__resumen" data-res-resumen></ul>
@@ -299,9 +377,9 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
             <p class="resultado__nota">El plazo y el precio te los paso por escrito cuando lo charlemos.</p>
           </div>
           <div class="resultado__acciones">
-            <a class="btn btn--primario" data-res-whatsapp href="https://wa.me/5491124080590" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
+            <a class="btn btn--formulario" data-res-whatsapp href="https://wa.me/5491124080590" target="_blank" rel="noopener noreferrer">Enviar por WhatsApp</a>
             <a class="btn btn--secundario" data-res-mail href="mailto:zentenojose123456@gmail.com?subject=Consulta%20desde%20la%20web">Prefiero por mail</a>
-            <button type="button" class="btn btn--texto" data-reiniciar>Empezar de nuevo</button>
+            <button type="button" class="btn btn--secundario" data-reiniciar>Empezar de nuevo</button>
           </div>
         </section>
       </form>
@@ -310,11 +388,11 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
   <section class="seccion" id="proceso" aria-labelledby="proceso-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera">
+      <header class="seccion__cabecera" data-reveal>
         <h2 class="seccion__titulo" id="proceso-titulo">Cómo trabajo</h2>
         <p class="seccion__bajada">Cuatro pasos, sin sorpresas.</p>
       </header>
-      <ol class="proceso">
+      <ol class="proceso" data-reveal>
         <li class="proceso__paso">
           <h3 class="proceso__titulo">Charlamos</h3>
           <p>Me contás cómo trabajás hoy y qué te frena. Es gratis.</p>
@@ -332,17 +410,12 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
           <p>Lo dejo funcionando, te enseño a usarlo y sigo cerca por si algo falla.</p>
         </li>
       </ol>
-      <ul class="garantias">
-        <li class="garantia"><h3 class="garantia__titulo">El precio según lo que necesitás</h3><p>Cada negocio pide algo distinto. Lo charlamos, vemos qué te hace falta y te paso cuánto sale antes de empezar.</p></li>
-        <li class="garantia"><h3 class="garantia__titulo">El dominio es tuyo</h3><p>La dirección de tu página queda a tu nombre. Cuando está por terminarse, te ayudo a sacarla y configurarla.</p></li>
-        <li class="garantia"><h3 class="garantia__titulo">Todo se habla antes</h3><p>Precio, pagos y plazos los vemos en la charla. Te respondo todas las dudas para que arranques tranquilo.</p></li>
-      </ul>
     </div>
   </section>
 
   <section class="seccion" id="quien" aria-labelledby="quien-titulo">
     <div class="contenedor quien">
-      <div class="quien__texto">
+      <div class="quien__texto" data-reveal>
         <h2 class="seccion__titulo" id="quien-titulo">Quién soy</h2>
         <p>Soy José Zenteno, de Pilar. Soy técnico electromecánico, me pasé a la programación y hoy estudio la Tecnicatura en Programación en la UTN FRGP.</p>
         <p>Hoy programo backend con C#, .NET y Java. Hablás directo conmigo, sin intermediarios.</p>
@@ -353,17 +426,17 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
   <section class="seccion" id="faq" aria-labelledby="faq-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera">
+      <header class="seccion__cabecera" data-reveal>
         <h2 class="seccion__titulo" id="faq-titulo">Preguntas frecuentes</h2>
       </header>
-      <div class="faq">
+      <div class="faq" data-reveal>
       <details class="faq__item">
         <summary>¿Cuánto sale?</summary>
-        <p>Depende de lo que necesites y de qué tan grande sea. Lo charlamos y antes de empezar te paso cuánto sale.</p>
+        <p>Antes de empezar te paso el precio por escrito y acordamos cómo se hacen los pagos.</p>
       </details>
       <details class="faq__item">
         <summary>¿Cuánto tarda?</summary>
-        <p>Depende de lo que pidas. Siempre busco entregártelo lo antes posible, y antes de empezar te digo un plazo para lo tuyo.</p>
+        <p>Acordamos el plazo antes de empezar y lo incluyo en la propuesta.</p>
       </details>
       <details class="faq__item">
         <summary>¿Qué necesito para empezar?</summary>
@@ -371,7 +444,7 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
       </details>
       <details class="faq__item">
         <summary>¿Y el dominio y el hosting?</summary>
-        <p>El dominio es tuyo y queda a tu nombre. Cuando la página está por terminarse, te ayudo a elegirlo y configurarlo.</p>
+        <p>El dominio queda a tu nombre. Cuando la página está por terminarse, te ayudo a elegirlo y configurarlo.</p>
       </details>
       <details class="faq__item">
         <summary>¿Qué pasa si algo falla?</summary>
@@ -385,11 +458,30 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
 <footer class="footer" id="contacto" aria-labelledby="contacto-titulo">
   <div class="contenedor">
-    <div class="footer__cierre">
+    <div class="footer__cierre" data-reveal>
       <h2 class="footer__titulo" id="contacto-titulo">Contame qué necesitás</h2>
       <p>Escribime y te respondo yo, sin vueltas.</p>
+      <form class="consulta" data-consulta method="post" hidden>
+        <div class="consulta__campo">
+          <label for="consulta-nombre">Nombre</label>
+          <input id="consulta-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required>
+        </div>
+        <div class="consulta__campo">
+          <label for="consulta-negocio">Tu negocio</label>
+          <input id="consulta-negocio" name="negocio" type="text" autocomplete="organization" maxlength="100" required>
+        </div>
+        <div class="consulta__campo consulta__detalle">
+          <label for="consulta-detalle">Qué necesitás</label>
+          <textarea id="consulta-detalle" name="detalle" rows="4" maxlength="800" required></textarea>
+        </div>
+        <button class="btn btn--formulario consulta__acciones" type="submit">Abrir WhatsApp</button>
+      </form>
+      <div data-consulta-respuesta hidden>
+        <p data-consulta-estado role="status" tabindex="-1"></p>
+        <a class="btn btn--secundario" data-consulta-link href="https://wa.me/5491124080590" target="_blank" rel="noopener noreferrer">Abrí WhatsApp con tu mensaje</a>
+      </div>
       <div class="footer__acciones">
-        <a class="btn btn--primario" href="https://wa.me/5491124080590?text=Hola%20Jos%C3%A9%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20consultar%20por%20un%20proyecto" target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
+        <a class="btn btn--secundario" data-whatsapp-directo href="https://wa.me/5491124080590?text=Hola%20Jos%C3%A9%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20consultar%20por%20un%20proyecto" target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
         <a class="btn btn--secundario" href="mailto:zentenojose123456@gmail.com">Mandame un mail</a>
       </div>
     </div>
@@ -408,6 +500,7 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
 <script src="JavaScript/nav.js" defer></script>
 <script src="JavaScript/cotizador.js" defer></script>
+<script src="JavaScript/contacto.js" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" src="JavaScript/codigo3d.js"></script>
 </body>

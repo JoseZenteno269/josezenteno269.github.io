@@ -1,17 +1,16 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-AR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>document.documentElement.classList.add('js')</script>
 <title>José Zenteno: desarrollador backend junior en C#, .NET y Java</title>
-<meta name="description" content="Portafolio de José Zenteno, estudiante de la UTN FRGP que busca su primer trabajo como backend junior. Proyectos en C#, .NET y Java, entre ellos ZUNOX 3D, un sistema en producción.">
+<meta name="description" content="Portafolio de José Zenteno, estudiante de la UTN FRGP y desarrollador backend. Proyectos en C#, .NET y Java, entre ellos ZUNOX 3D, un sistema en uso.">
 <meta name="author" content="José Luis Zenteno Murillo">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="José Zenteno">
 <meta property="og:title" content="José Zenteno: desarrollador backend junior">
-<meta property="og:description" content="C#, .NET y Java. ZUNOX 3D, un sistema de pedidos que hicimos en equipo y hoy usa un negocio real.">
+<meta property="og:description" content="Proyectos backend en C#, .NET y Java de José Zenteno. Conocé ZUNOX 3D, el sistema de pedidos que hicimos en equipo y que usa un negocio real.">
 <meta property="og:url" content="https://josezenteno.dev/">
 <meta property="og:image" content="https://josezenteno.dev/Imagenes/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -23,7 +22,7 @@
 <link rel="canonical" href="https://josezenteno.dev/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="preload" href="Fuentes/AsusRog-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="Css/marca.css">
 <link rel="stylesheet" href="Css/portafolio.css">
@@ -53,6 +52,7 @@
         <a class="nav__link" href="#recorrido">Recorrido</a>
         <a class="nav__link" href="#contacto">Contacto</a>
         <a class="nav__link nav__link--negocio" href="negocios.html">Para tu negocio</a>
+        <a class="nav__link nav__cta--compacta btn btn--primario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
       </nav>
       <div class="nav__acciones">
         <a class="btn btn--primario nav__cta" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
@@ -65,7 +65,7 @@
 
   <section class="hero" id="inicio" aria-labelledby="hero-titulo">
     <canvas id="codigo3d" class="fondo-codigo" data-modo="hero" aria-hidden="true"></canvas>
-    <div class="hero__fallback" aria-hidden="true">
+    <div class="hero__fallback fondo-estatico" aria-hidden="true">
       <pre>app.MapPost("/pedidos", async (Pedido p, Db db) =&gt; {
     await db.GuardarAsync(p);
     return Results.Created($"/pedidos/{p.Id}", p);
@@ -73,10 +73,75 @@
 
 SELECT c.Nombre, p.Estado
 FROM Pedidos p JOIN Clientes c ON c.Id = p.ClienteId
-WHERE p.Estado = 'En preparación';
+WHERE p.Estado = 'En preparación'
+ORDER BY p.Fecha DESC;
 
 @GetMapping("/productos")
-public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
+public List&lt;Producto&gt; listar() {
+    return repo.findAll();
+}
+
+app.MapGet("/pedidos/{id:int}", async (int id, Db db) =&gt; {
+    var pedido = await db.Pedidos.FindAsync(id);
+    return pedido is null
+        ? Results.NotFound()
+        : Results.Ok(pedido);
+});
+
+SELECT c.Id, c.Nombre, COUNT(p.Id) AS Cantidad
+FROM Clientes c
+LEFT JOIN Pedidos p ON p.ClienteId = c.Id
+GROUP BY c.Id, c.Nombre
+ORDER BY Cantidad DESC;
+
+public record ProductoDto(int Id, string Nombre, decimal Precio);
+
+app.MapGet("/productos", async (Db db) =&gt;
+    await db.Productos
+        .Where(p =&gt; p.Stock &gt; 0)
+        .OrderBy(p =&gt; p.Nombre)
+        .Select(p =&gt; new ProductoDto(p.Id, p.Nombre, p.Precio))
+        .ToListAsync()
+);
+
+UPDATE Pedidos
+SET Estado = 'Listo'
+WHERE Id = @pedidoId AND Estado = 'En preparación';
+
+@GetMapping("/productos/{id}")
+public ResponseEntity&lt;Producto&gt; buscar(@PathVariable Long id) {
+    return repo.findById(id)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -&gt; ResponseEntity.notFound().build());
+}
+
+SELECT p.Id, SUM(d.Cantidad * d.Precio) AS Total
+FROM Pedidos p
+JOIN DetallePedido d ON d.PedidoId = p.Id
+WHERE p.Fecha &gt;= CURRENT_DATE - INTERVAL '30 days'
+GROUP BY p.Id
+ORDER BY p.Id DESC;
+
+app.MapGet("/clientes/{id:int}/pedidos", async (int id, Db db) =&gt;
+    await db.Pedidos
+        .Where(p =&gt; p.ClienteId == id)
+        .OrderByDescending(p =&gt; p.Fecha)
+        .ToListAsync()
+);
+
+SELECT Id, Nombre, Precio
+FROM Productos
+WHERE Stock &gt; 0
+ORDER BY Nombre
+LIMIT 20;
+
+CREATE INDEX idx_pedidos_cliente_fecha
+ON Pedidos (ClienteId, Fecha DESC);
+
+SELECT Estado, COUNT(*) AS Cantidad
+FROM Pedidos
+GROUP BY Estado
+ORDER BY Cantidad DESC;</pre>
     </div>
     <div class="contenedor hero__contenido">
       <p class="estado"><span class="estado__punto" aria-hidden="true"></span>Disponible para trabajar</p>
@@ -84,14 +149,45 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
       <h1 class="hero__titulo" id="hero-titulo">Desarrollador backend en <span class="resalte">C#</span>, <span class="resalte">.NET</span> y Java</h1>
       <p class="hero__bajada">Estudio en la UTN FRGP y busco mi primer trabajo como junior. Con mi equipo hicimos ZUNOX 3D, un sistema de pedidos que hoy usa un negocio real.</p>
       <div class="hero__acciones">
-        <a class="btn btn--primario" href="#proyectos">Ver proyectos</a>
-        <a class="btn btn--secundario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
+        <a class="btn btn--secundario" href="#proyectos">Ver proyectos</a>
+        <a class="btn btn--primario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
       </div>
       <div class="contacto-fila">
         <a class="contacto-fila__mail" href="mailto:zentenojose123456@gmail.com">zentenojose123456@gmail.com</a>
-        <button class="btn btn--secundario btn--chico" type="button" data-copiar-mail="zentenojose123456@gmail.com">Copiar mail</button>
+        <button class="btn btn--secundario btn--chico" type="button" hidden data-copiar-mail="zentenojose123456@gmail.com">Copiar mail</button>
         <a class="icono-link" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer"><img src="iconos/github_dark.svg" alt="" width="20" height="20"><span class="sr-only">GitHub</span></a>
         <a class="icono-link" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer"><img src="iconos/linkedin.svg" alt="" width="20" height="20"><span class="sr-only">LinkedIn</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="actividad" id="actividad" aria-labelledby="actividad-titulo">
+    <div class="contenedor">
+      <div>
+        <h2 id="actividad-titulo">Mi actividad en GitHub</h2>
+        <p>Contribuciones que muestra GitHub en mi perfil.</p>
+        <a class="actividad__perfil" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer">Ver mi perfil en GitHub</a>
+      </div>
+      <div class="actividad__mapa" data-mapa-github hidden>
+        <div class="actividad__resumen" id="actividad-resumen">
+          <p><strong data-mapa-total></strong> <span data-mapa-periodo></span></p>
+          <p><strong data-mapa-activos></strong> <span data-mapa-dias></span></p>
+        </div>
+        <div class="actividad__grafico" role="img" aria-label="Mapa de contribuciones" aria-describedby="actividad-resumen actividad-descripcion">
+          <div class="actividad__meses" data-mapa-meses aria-hidden="true"></div>
+          <div class="actividad__grilla" data-mapa-grilla aria-hidden="true"></div>
+          <div class="actividad__leyenda" aria-hidden="true">
+            <span>Menos</span>
+            <span class="actividad__dia" data-nivel="0"></span>
+            <span class="actividad__dia" data-nivel="1"></span>
+            <span class="actividad__dia" data-nivel="2"></span>
+            <span class="actividad__dia" data-nivel="3"></span>
+            <span class="actividad__dia" data-nivel="4"></span>
+            <span>Más</span>
+          </div>
+        </div>
+        <p class="actividad__detalle" data-mapa-detalle>Pasá el mouse o tocá un día.</p>
+        <p class="sr-only" id="actividad-descripcion">Por semana, de domingo a sábado. El dorado más claro indica más contribuciones.</p>
       </div>
     </div>
   </section>
@@ -99,7 +195,6 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
   <section class="seccion" id="quien" aria-labelledby="quien-titulo">
     <div class="contenedor">
       <header class="seccion__cabecera" data-reveal>
-        <p class="etiqueta">01 · Quién soy</p>
         <h2 class="seccion__titulo" id="quien-titulo">Quién soy</h2>
       </header>
       <div class="quien" data-reveal>
@@ -124,7 +219,6 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
   <section class="seccion seccion--alt" id="stack" aria-labelledby="stack-titulo">
     <div class="contenedor">
       <header class="seccion__cabecera" data-reveal>
-        <p class="etiqueta">02 · Tecnologías</p>
         <h2 class="seccion__titulo" id="stack-titulo">Tecnologías que uso</h2>
       </header>
       <div class="tec-grupos" data-reveal>
@@ -195,28 +289,73 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
   <section class="seccion" id="proyectos" aria-labelledby="proyectos-titulo">
     <div class="contenedor">
       <header class="seccion__cabecera" data-reveal>
-        <p class="etiqueta">03 · Proyectos</p>
         <h2 class="seccion__titulo" id="proyectos-titulo">Proyectos</h2>
       </header>
 
       <article class="zunox" id="zunox" data-reveal>
         <div class="zunox__cabecera">
-          <p class="etiqueta etiqueta--mono">// zunox-3d · en producción</p>
           <h3 class="zunox__titulo">ZUNOX 3D, el sistema de un negocio de impresión 3D</h3>
-          <p class="zunox__rol"><span class="badge badge--produccion"><span class="badge__punto" aria-hidden="true"></span>En producción</span> Lo hicimos entre tres, como TechIntoBios.</p>
+          <p class="zunox__rol"><span class="badge badge--produccion"><span class="badge__punto" aria-hidden="true"></span>En producción</span> Lo hicimos entre tres, como <a href="https://github.com/TechIntoBios" target="_blank" rel="noopener noreferrer">TechIntoBios</a>. Los tres trabajamos en todo.</p>
         </div>
         <ul class="zunox__filas">
           <li class="zunox__fila"><span class="zunox__fila-nombre">Para el dueño</span><p>Carga clientes y pedidos, maneja el catálogo y cambia el estado de cada pedido.</p></li>
           <li class="zunox__fila"><span class="zunox__fila-nombre">Para el cliente</span><p>Mira el catálogo, consulta por WhatsApp y sigue su pedido con un link propio.</p></li>
-          <li class="zunox__fila"><span class="zunox__fila-nombre">Por dentro</span><p>API en C# con .NET 10, ADO.NET sobre PostgreSQL, sesión con JWT y mails con Resend.</p></li>
         </ul>
         <ul class="chips">
           <li class="chip">C#</li><li class="chip">.NET 10</li><li class="chip">ADO.NET</li><li class="chip">PostgreSQL</li><li class="chip">JWT</li><li class="chip">Docker</li>
         </ul>
         <div class="zunox__acciones">
-          <a class="btn btn--primario" href="https://zunox3d.com.ar" target="_blank" rel="noopener noreferrer">Ver el sitio</a>
+          <a class="btn btn--secundario" href="https://zunox3d.com.ar" target="_blank" rel="noopener noreferrer">Ver el sitio</a>
           <a class="btn btn--secundario" href="https://github.com/TechIntoBios/Gestion-3D" target="_blank" rel="noopener noreferrer">Ver código</a>
         </div>
+        <section class="pedido" aria-labelledby="pedido-titulo">
+          <h4 id="pedido-titulo">Qué pasa cuando se carga un pedido</h4>
+          <div class="pedido__controles" data-pedido-controles role="group" aria-label="Resultado del pedido" hidden>
+            <button class="btn btn--secundario" type="button" data-pedido="exito" aria-pressed="true">Todo bien</button>
+            <button class="btn btn--secundario" type="button" data-pedido="falla" aria-pressed="false">Falla un producto</button>
+          </div>
+          <ol class="pedido__pasos" role="list">
+            <li class="pedido__paso">
+              <span class="pedido__numero" aria-hidden="true">1</span>
+              <div class="pedido__cuerpo">
+                <h5>Panel</h5>
+                <p>El panel manda <code>POST<br><span class="pedido__ruta-inicio">/api/</span><wbr>Compras/<wbr>guardar</code>.</p>
+              </div>
+            </li>
+            <li class="pedido__paso">
+              <span class="pedido__numero" aria-hidden="true">2</span>
+              <div class="pedido__cuerpo">
+                <h5>Sesión</h5>
+                <p>La API verifica la sesión con un JWT en una cookie HttpOnly.</p>
+              </div>
+            </li>
+            <li class="pedido__paso">
+              <span class="pedido__numero" aria-hidden="true">3</span>
+              <div class="pedido__cuerpo">
+                <h5>Validación</h5>
+                <p>Valida cliente, productos, cantidades y precios.</p>
+              </div>
+            </li>
+            <li class="pedido__paso">
+              <span class="pedido__numero" aria-hidden="true">4</span>
+              <div class="pedido__cuerpo">
+                <h5>Transacción</h5>
+                <p>Guarda cliente, pedido y detalle <strong>en una sola transacción</strong> de PostgreSQL.</p>
+                <strong class="pedido__aviso" hidden>Se deshace todo</strong>
+              </div>
+            </li>
+            <li class="pedido__paso">
+              <span class="pedido__numero" aria-hidden="true">5</span>
+              <div class="pedido__cuerpo">
+                <h5>Mail</h5>
+                <p>Recién después de guardar, intenta mandar el mail.</p>
+                <strong class="pedido__aviso" hidden>No se ejecuta</strong>
+              </div>
+            </li>
+          </ol>
+          <p class="pedido__estado" data-pedido-estado role="status">El pedido queda guardado y el sistema intenta mandar el mail.</p>
+          <a class="btn btn--secundario" href="https://github.com/TechIntoBios/Gestion-3D/blob/HEAD/backend/Negocio/NegocioCompras.cs" target="_blank" rel="noopener noreferrer">Ver este código</a>
+        </section>
         <div class="zunox__capturas">
           <figure class="zunox__captura">
             <img src="Imagenes/web/zunox-inicio.webp" alt="Página de inicio de ZUNOX 3D, con una impresora 3D animada y el botón para ver el catálogo" width="1400" height="871" loading="lazy">
@@ -250,7 +389,7 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
             <h3 class="practica__titulo">Proyectos de práctica</h3>
             <p class="practica__bajada">De la facultad y de práctica. Cada uno con su código.</p>
           </div>
-          <div class="carrusel-botones" aria-hidden="false">
+          <div class="carrusel-botones" data-proy-controles hidden>
             <button class="carrusel-btn" type="button" data-proy-prev aria-label="Proyecto anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
             <button class="carrusel-btn" type="button" data-proy-next aria-label="Proyecto siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
           </div>
@@ -260,9 +399,8 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
             <article class="proyecto">
               <figure class="proyecto__media"><img class="proyecto__img" src="Imagenes/web/tienda-tecnologica.webp" alt="Catálogo de la Tienda Tecnológica" width="800" height="467" loading="lazy"></figure>
               <div class="proyecto__cuerpo">
-                <p class="etiqueta etiqueta--mono">// tienda-tecnologica · práctica</p>
-                <h4 class="proyecto__titulo">Tienda Tecnológica: dos backends</h4>
-                <p class="proyecto__texto">E-commerce con dos backends: C# con ASP.NET Core, SQL Server, API REST en capas y trigger de stock; y la 2.0 en Java con Spring Boot y MySQL.</p>
+                <h4 class="proyecto__titulo">Tienda Tecnológica</h4>
+                <p class="proyecto__texto">Dos implementaciones de la misma tienda. Una usa C# con ASP.NET Core, SQL Server y un trigger de stock. La otra usa Java con Spring Boot y MySQL.</p>
                 <ul class="chips"><li class="chip">C#</li><li class="chip">ASP.NET Core</li><li class="chip">SQL Server</li><li class="chip">Spring Boot</li><li class="chip">MySQL</li></ul>
                 <div class="proyecto__links">
                   <a class="btn btn--secundario btn--chico" href="https://github.com/JoseZenteno269/Tienda_Tecnologica" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Tienda Tecnológica en .NET">Código .NET ↗</a>
@@ -275,7 +413,6 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
             <article class="proyecto">
               <figure class="proyecto__media"><img class="proyecto__img" src="Imagenes/web/gestion-clinica.webp" alt="Pantalla del sistema de gestión clínica" width="800" height="391" loading="lazy"></figure>
               <div class="proyecto__cuerpo">
-                <p class="etiqueta etiqueta--mono">// gestion-clinica · facultad</p>
                 <h4 class="proyecto__titulo">Gestión Clínica</h4>
                 <p class="proyecto__texto">Turnos médicos con roles, hecho en equipo de dos.</p>
                 <ul class="chips"><li class="chip">C#</li><li class="chip">Web Forms</li><li class="chip">SQL Server</li></ul>
@@ -289,7 +426,6 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
             <article class="proyecto">
               <figure class="proyecto__media"><img class="proyecto__img" src="Imagenes/web/gestion-transporte.webp" alt="Menú de consola del sistema de gestión de transporte" width="800" height="353" loading="lazy"></figure>
               <div class="proyecto__cuerpo">
-                <p class="etiqueta etiqueta--mono">// gestion-transporte · facultad</p>
                 <h4 class="proyecto__titulo">Gestión de Transporte</h4>
                 <p class="proyecto__texto">Consola en C++ con archivos binarios para una empresa de micros.</p>
                 <ul class="chips"><li class="chip">C++</li><li class="chip">Archivos binarios</li></ul>
@@ -308,7 +444,6 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
   <section class="seccion seccion--alt" id="recorrido" aria-labelledby="recorrido-titulo">
     <div class="contenedor">
       <header class="seccion__cabecera" data-reveal>
-        <p class="etiqueta">04 · Recorrido</p>
         <h2 class="seccion__titulo" id="recorrido-titulo">Recorrido</h2>
       </header>
       <div class="recorrido" data-reveal>
@@ -360,12 +495,11 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
   <section class="seccion" id="contacto" aria-labelledby="contacto-titulo">
     <div class="contenedor">
       <div class="hablemos" data-reveal>
-        <p class="etiqueta">05 · Contacto</p>
-        <h2 class="hablemos__titulo" id="contacto-titulo">Busco mi primer trabajo como backend junior</h2>
+        <h2 class="seccion__titulo hablemos__titulo" id="contacto-titulo">Busco mi primer trabajo como backend junior</h2>
         <p class="hablemos__texto">Remoto, híbrido o presencial en Zona Norte. Disponibilidad inmediata.</p>
         <a class="hablemos__mail" href="mailto:zentenojose123456@gmail.com">zentenojose123456@gmail.com</a>
         <div class="hablemos__acciones">
-          <button class="btn btn--secundario" type="button" data-copiar-mail="zentenojose123456@gmail.com">Copiar mail</button>
+          <button class="btn btn--secundario" type="button" hidden data-copiar-mail="zentenojose123456@gmail.com">Copiar mail</button>
           <a class="btn btn--primario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
           <a class="btn btn--secundario" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           <a class="btn btn--secundario" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -380,7 +514,7 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
       <div class="negocio__grid" data-reveal>
         <div>
           <p class="etiqueta">Para tu negocio</p>
-          <h2 class="negocio__titulo" id="negocio-titulo">¿Tenés un negocio? También hago webs y sistemas</h2>
+          <h2 class="seccion__titulo negocio__titulo" id="negocio-titulo">¿Tenés un negocio? También hago webs y sistemas</h2>
         </div>
         <ul class="negocio__items">
           <li class="negocio__item">Web para tu negocio</li>
@@ -388,8 +522,8 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
           <li class="negocio__item">Sistema de pedidos o turnos</li>
         </ul>
         <div class="negocio__acciones">
-          <a class="btn btn--primario" href="negocios.html#cotizar">Cotizá tu proyecto</a>
-          <a class="btn btn--secundario" href="negocios.html">Ver más</a>
+          <a class="btn btn--secundario" href="negocios.html#cotizar">Cotizá tu proyecto</a>
+          <a class="btn btn--secundario" href="negocios.html">Ver servicios</a>
         </div>
       </div>
     </div>
@@ -413,6 +547,7 @@ public List&lt;Producto&gt; listar() { return repo.findAll(); }</pre>
 
 <script src="JavaScript/nav.js" defer></script>
 <script src="JavaScript/portafolio.js" defer></script>
+<script src="JavaScript/mapa-github.js" defer></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module" src="JavaScript/codigo3d.js"></script>
 </body>

@@ -1,10 +1,8 @@
 /* codigo3d.js: fondo fijo de toda la página con paneles de código (C#, Java, JavaScript, C++, Android, SQL).
  * La cámara recorre un túnel largo en -z según el scroll de TODO el documento; los paneles se reciclan
  * (pool chico) y algunos se "escriben" al acercarse. ES module.
- * Si algo falla (sin WebGL, equipo muy justo) se sale y queda el fallback CSS del hero.
+ * El código estático queda visible cuando la animación no está disponible.
  */
-import * as THREE from 'three';
-
 (function () {
   'use strict';
 
@@ -12,18 +10,46 @@ import * as THREE from 'three';
   var hero = document.querySelector('.hero');
   if (!canvas) return;
 
-  var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
   var angosto = window.innerWidth < 768;
   var tactil = window.matchMedia('(pointer: coarse)').matches;
-
-  // Gama baja: celular con pocos núcleos -> fallback CSS.
-  if ((navigator.hardwareConcurrency || 8) <= 4 && angosto) return;
+  var pocosNucleos = (navigator.hardwareConcurrency || 8) <= 4 && (angosto || tactil);
+  var conexion = navigator.connection;
+  var THREE, contexto, cargando = false, inicioIntentado = false;
+  var suspendido = false, contextoPerdido = false;
+  if (pocosNucleos || conexion?.saveData) return;
 
   var esperar = window.requestIdleCallback
     ? function (fn) { window.requestIdleCallback(fn, { timeout: 600 }); }
     : function (fn) { setTimeout(fn, 300); };
-  // Primero que se pinte la página; recién después se crea el renderer.
-  requestAnimationFrame(function () { esperar(iniciar); });
+
+  function habilitado() {
+    return !reducido.matches && !conexion?.saveData && !suspendido && !quitado;
+  }
+
+  async function cargar() {
+    if (!habilitado() || document.hidden || cargando || inicioIntentado) return;
+    if (!THREE) {
+      cargando = true;
+      try {
+        var opciones = { alpha: true, antialias: false, stencil: true };
+        contexto = canvas.getContext('webgl2', opciones) || canvas.getContext('webgl', opciones);
+        if (!contexto) {
+          inicioIntentado = true;
+          return;
+        }
+        THREE = await import('three');
+      } catch {
+        inicioIntentado = true;
+        return;
+      } finally {
+        cargando = false;
+      }
+    }
+    if (!habilitado() || document.hidden) return;
+    inicioIntentado = true;
+    iniciar();
+  }
 
   /* ---------- Código que se dibuja en los paneles ---------- */
   var LENGUAJES = {
@@ -155,8 +181,8 @@ import * as THREE from 'three';
   var renderer, scene, camera, geom, paneles = [], medidor;
   var ro, corriendo = false, raf = 0, ultimo = 0, ultimoRender = 0, ultimaActividad = 0;
   var camZ = 0, derivaZ = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
-  var heroAlto = 0, opacidadFondo = '1';
-  var frames = 0, quitado = false, escribiendo = 0, contLeng = 0, estaticoPendiente = false;
+  var heroAlto = 0;
+  var frames = 0, quitado = false, contLeng = 0;
   var heroVisible = true;
   var SPAN = 140;          // largo del volumen visible (se envuelve)
   var TUNEL = 600;         // recorrido total de la cámara
@@ -211,7 +237,7 @@ import * as THREE from 'three';
   }
 
   // Le da al panel un snippet nuevo, otra posición lateral y reinicia el tipeo.
-  function reubicar(p, z, t, estatico) {
+  function reubicar(p, z, t) {
     var lang = NOMBRES_LENG[contLeng++ % NOMBRES_LENG.length];
     var lista = LENGUAJES[lang].snippets;
     var prep = preparar(lang, lista[(Math.random() * lista.length) | 0]);
@@ -233,9 +259,9 @@ import * as THREE from 'three';
     p.y = aleatorio(-14, 14);
     p.z = z;
     p.fase = aleatorio(0, 6.28);
-    p.nacido = estatico ? -10 : t;
+    p.nacido = t;
 
-    p.tipea = !estatico && Math.random() < 0.4;
+    p.tipea = Math.random() < 0.4;
     p.error = p.tipea && Math.random() < 0.4;
     p.activo = false; p.espera = 0;
     if (p.tipea) { p.tipeado = 0; p.mostrado = 0; p.estado = 0; }
@@ -297,11 +323,9 @@ import * as THREE from 'three';
 
   /* ---------- Inicio ---------- */
   function iniciar() {
-    if (quitado) return;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
-    } catch (e) {
-      console.warn('codigo3d: no hay WebGL, queda el fondo de código estático.', e);
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, context: contexto, alpha: true });
+    } catch {
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, angosto ? 1.25 : 1.5));
@@ -317,22 +341,16 @@ import * as THREE from 'three';
     camZ = objetivoZ();
     for (var i = 0; i < cantidad; i++) {
       var p = crearPanel();
-      reubicar(p, camZ - aleatorio(5, SPAN - 10), 0, reducido);
+      reubicar(p, camZ - aleatorio(5, SPAN - 10), 0);
       paneles.push(p);
       scene.add(p.mesh);
     }
 
-    ro = new ResizeObserver(function () { medir(); pedirEstatico(); });
-    ro.observe(canvas);
-    window.addEventListener('pagehide', liberar);
-
-    if (reducido) {
-      // Cuadro estático: todo escrito, se vuelve a dibujar solo al hacer scroll.
-      window.addEventListener('scroll', pedirEstatico, { passive: true });
-      window.addEventListener('scroll', atenuarFondo, { passive: true });
-      cuadroEstatico();
-      if (hero) hero.classList.add('hero--3d');
-      return;
+    if ('ResizeObserver' in window) {
+      ro = new ResizeObserver(medir);
+      ro.observe(canvas);
+    } else {
+      window.addEventListener('resize', medir);
     }
 
     if (!tactil) {
@@ -348,13 +366,22 @@ import * as THREE from 'three';
     window.addEventListener('scroll', atenuarFondo, { passive: true });
     window.addEventListener('wheel', marcar, { passive: true });
     window.addEventListener('touchmove', marcar, { passive: true });
-    document.addEventListener('visibilitychange', actualizarLoop);
 
+    if (hero && canvas.dataset.modo === 'hero' && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) {
+        heroVisible = e[0].isIntersecting;
+        actualizarLoop();
+      }).observe(hero);
+    }
     ultimaActividad = performance.now();
-    renderizar();
-    if (hero) hero.classList.add('hero--3d');
+    actualizarFondo();
+  }
+
+  function actualizarFondo() {
+    var animado = Boolean(renderer && !contextoPerdido && !reducido.matches && !conexion?.saveData);
+    document.body.classList.toggle('fondo--animado', animado);
+    if (hero) hero.classList.toggle('hero--3d', animado);
     actualizarLoop();
-    if (hero && canvas.dataset.modo === 'hero') { new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; actualizarLoop(); }).observe(hero); }
   }
 
   function medir() {
@@ -370,8 +397,7 @@ import * as THREE from 'three';
   // Fuera del hero el fondo sigue visible pero más tenue (la transición la pone el CSS).
   function atenuarFondo() {
     if (!hero) return;
-    var o = window.scrollY > heroAlto * 0.8 ? '0.85' : '1';
-    if (o !== opacidadFondo) { opacidadFondo = o; canvas.style.opacity = o; }
+    canvas.classList.toggle('fondo-codigo--tenue', window.scrollY >= heroAlto);
   }
 
   // Progreso de TODO el documento (0 a 1) y su posición en el túnel.
@@ -382,7 +408,7 @@ import * as THREE from 'three';
   function objetivoZ() { return -progresoScroll() * TUNEL - derivaZ; }
 
   function actualizarLoop() {
-    var debe = !document.hidden && !quitado && heroVisible;
+    var debe = renderer && habilitado() && !document.hidden && heroVisible && !contextoPerdido;
     if (debe && !corriendo) {
       corriendo = true;
       ultimo = performance.now();
@@ -394,14 +420,14 @@ import * as THREE from 'three';
   }
 
   // Posiciona, recicla y calcula opacidad. Sin crear objetos.
-  function actualizarPaneles(t, estatico) {
+  function actualizarPaneles(t) {
     for (var i = 0; i < paneles.length; i++) {
       var p = paneles[i];
       // Los que quedan atrás de la cámara reaparecen adelante (y al revés al subir).
       if (p.z > camZ + 5) {
-        reubicar(p, p.z - SPAN * Math.ceil((p.z - camZ - 5) / SPAN), t, estatico);
+        reubicar(p, p.z - SPAN * Math.ceil((p.z - camZ - 5) / SPAN), t);
       } else if (p.z < camZ - SPAN + 5) {
-        reubicar(p, p.z + SPAN * Math.ceil((camZ - SPAN + 5 - p.z) / SPAN), t, estatico);
+        reubicar(p, p.z + SPAN * Math.ceil((camZ - SPAN + 5 - p.z) / SPAN), t);
       }
       var d = camZ - p.z;
       var cerca = clamp(d / 8, 0, 1);
@@ -416,7 +442,7 @@ import * as THREE from 'three';
       }
       p.mat.opacity = a;
       p.mesh.visible = a > 0.01 && p.dibujado !== -1;
-      p.mesh.position.set(p.x, p.y + (estatico ? 0 : Math.sin(t * 0.5 + p.fase) * 0.35), p.z);
+      p.mesh.position.set(p.x, p.y + Math.sin(t * 0.5 + p.fase) * 0.35, p.z);
     }
   }
 
@@ -429,25 +455,6 @@ import * as THREE from 'three';
     renderer.render(scene, camera);
     frames++;
     window.__codigo3dFrames = frames;
-  }
-
-  // Solo reduced-motion: re-renderiza un cuadro estático (en scroll o resize).
-  function pedirEstatico() {
-    if (!reducido || estaticoPendiente || quitado) return;
-    estaticoPendiente = true;
-    requestAnimationFrame(function () { estaticoPendiente = false; cuadroEstatico(); });
-  }
-  function cuadroEstatico() {
-    if (quitado) return;
-    camZ = objetivoZ();
-    camera.position.set(0, 0, camZ);
-    actualizarPaneles(0, true);
-    for (var i = 0; i < paneles.length; i++) {
-      var p = paneles[i];
-      if (p.dibujado === -1) dibujar(p, p.mostrado, 2, 0);
-    }
-    actualizarPaneles(0, true);
-    renderizar();
   }
 
   function bucle(ahora) {
@@ -468,10 +475,9 @@ import * as THREE from 'three';
     my += (tmy - my) * k;
     camera.position.set(mx * 0.6, my * 0.6, camZ);
 
-    actualizarPaneles(t, false);
+    actualizarPaneles(t);
 
     var cursor = ((t * 2.5) | 0) & 1;
-    escribiendo = 0;
     for (var i = 0; i < paneles.length; i++) {
       var p = paneles[i];
       if (!p.tipea) continue;
@@ -479,13 +485,11 @@ import * as THREE from 'three';
       p.activo = d > 0 && d < RANGO_TIPEO;
       if (!p.activo) continue;
       if (p.estado === 0) {
-        escribiendo++;
         p.tipeado += CPS * dt;
         var n = Math.min(p.prep.total, Math.floor(p.tipeado));
         p.mostrado = n;
         if (n >= p.prep.total) { p.estado = p.error ? 1 : 2; p.espera = 1.3; }
       } else if (p.estado === 1) {
-        escribiendo++;
         p.espera -= dt;
         if (p.espera <= 0) p.estado = 2;
       }
@@ -512,9 +516,46 @@ import * as THREE from 'three';
     corriendo = false;
     cancelAnimationFrame(raf);
     if (ro) ro.disconnect();
-    document.removeEventListener('visibilitychange', actualizarLoop);
+    else window.removeEventListener('resize', medir);
     paneles.forEach(function (p) { p.tex.dispose(); p.mat.dispose(); });
     if (geom) geom.dispose();
     if (renderer) renderer.dispose();
   }
+
+  window.addEventListener('pagehide', function (evento) {
+    suspendido = true;
+    if (evento.persisted) actualizarLoop();
+    else liberar();
+  });
+  window.addEventListener('pageshow', function (evento) {
+    if (!evento.persisted) return;
+    suspendido = false;
+    if (renderer) medir();
+    actualizarLoop();
+    cargar();
+  });
+  document.addEventListener('visibilitychange', function () {
+    actualizarLoop();
+    if (!document.hidden) cargar();
+  });
+
+  function cambiarPreferencia() {
+    actualizarFondo();
+    cargar();
+  }
+  reducido.addEventListener('change', cambiarPreferencia);
+  conexion?.addEventListener?.('change', cambiarPreferencia);
+
+  canvas.addEventListener('webglcontextlost', function (evento) {
+    evento.preventDefault();
+    contextoPerdido = true;
+    actualizarFondo();
+  });
+  canvas.addEventListener('webglcontextrestored', function () {
+    contextoPerdido = false;
+    actualizarFondo();
+  });
+
+  // El navegador pinta la página antes de pedir la librería del fondo.
+  requestAnimationFrame(function () { esperar(cargar); });
 })();

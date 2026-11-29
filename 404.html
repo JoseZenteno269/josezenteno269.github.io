@@ -1,49 +1,38 @@
-<!DOCTYPE html>
-<html lang="es">
-
+<!doctype html>
+<html lang="es-AR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Página no encontrada | José Zenteno</title>
-    <meta name="robots" content="noindex">
-    <link rel="icon" href="/iconos/Logo.svg" type="image/svg+xml">
-    <link href="/Css/index.css" rel="stylesheet">
-    <style>
-        .error {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 18px;
-            text-align: center;
-            padding: 24px 16px;
-        }
-
-        .error .codigo-error {
-            font-family: "ROG Fonts", sans-serif;
-            font-size: clamp(64px, 16vw, 140px);
-            line-height: 1;
-            background: linear-gradient(90deg, var(--color-celeste), var(--color-turquesa), var(--color-violeta));
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .error p {
-            color: var(--color-texto-suave);
-            max-width: 420px;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Página no encontrada | José Zenteno</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0A0F1C">
+  <link rel="icon" href="/iconos/Logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="/Css/marca.css">
+  <style>
+    @font-face {
+      font-family: "ROG Fonts";
+      src: url("/Fuentes/AsusRog-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    .error {
+      min-height: 100svh; padding-block: 32px;
+      display: grid; align-content: center; justify-items: center; gap: 16px;
+      text-align: center;
+    }
+    .error__codigo { font-size: clamp(64px, 16vw, 140px); line-height: 1; color: var(--oro); }
+    .error__titulo { font-size: clamp(28px, 5vw, 48px); }
+    .error__texto { color: var(--texto-suave); max-width: 42ch; }
+  </style>
 </head>
-
 <body>
-    <main class="error">
-        <p class="codigo-error">404</p>
-        <h1>Esta página no existe</h1>
-        <p>Puede que el link esté mal escrito o que la página se haya movido.</p>
-        <a href="/" class="boton boton-principal">Volver al inicio</a>
-    </main>
+  <main class="contenedor error">
+    <p class="marca error__codigo" aria-hidden="true">404</p>
+    <h1 class="error__titulo">Esta página no existe</h1>
+    <p class="error__texto">Puede que el link esté mal escrito o que la página se haya movido.</p>
+    <a class="btn btn--secundario" href="/">Volvé al inicio</a>
+  </main>
 </body>
-
 </html>

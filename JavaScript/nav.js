@@ -1,15 +1,27 @@
-/* nav.js: menú móvil, pasos del proceso y carrusel de capturas. Vanilla, sin librerías. */
+/* Navegación, aparición de bloques, comparador y carrusel de capturas. */
 (function () {
   'use strict';
-
-  var raiz = document.documentElement;
-  raiz.classList.add('js');
 
   var reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
   function comportamiento() { return reducido.matches ? 'auto' : 'smooth'; }
 
+  /* ---------- Aparición al entrar ---------- */
+  var elementos = document.querySelectorAll('[data-reveal]');
+  if (elementos.length && 'IntersectionObserver' in window && !reducido.matches) {
+    var obs = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-visible');
+        obs.unobserve(en.target);
+      });
+    }, { rootMargin: '100000px 0px 0px 0px' });
+    elementos.forEach(function (el) { obs.observe(el); });
+    document.documentElement.classList.add('reveal-listo');
+  }
+
   /* ---------- Menú ---------- */
-  var toggle = document.querySelector('button.nav__toggle');
+  var barra = document.querySelector('.nav');
+  var toggle = barra && barra.querySelector('.nav__toggle');
   var menu = document.getElementById('menu');
 
   function abrirMenu(abrir, devolverFoco) {
@@ -27,13 +39,83 @@
       if (e.key === 'Escape' && menu.classList.contains('is-open')) abrirMenu(false, true);
     });
     menu.addEventListener('click', function (e) {
-      if (e.target.closest('a')) abrirMenu(false, false);
+      var link = e.target.closest('a');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !menu.classList.contains('is-open')) return;
+      var hash = link.getAttribute('href');
+      var destino = hash.startsWith('#') && document.getElementById(hash.slice(1));
+      abrirMenu(false, !destino && link.target === '_blank');
+      if (destino) {
+        destino.setAttribute('tabindex', '-1');
+        destino.focus({ preventScroll: true });
+      }
     });
-    var escritorio = window.matchMedia('(min-width: 1024px)');
-    var alCambiar = function (e) { if (e.matches) abrirMenu(false, false); };
-    if (escritorio.addEventListener) escritorio.addEventListener('change', alCambiar);
-    else if (escritorio.addListener) escritorio.addListener(alCambiar);
+
+    barra.addEventListener('focusout', function (e) {
+      if (e.relatedTarget && !barra.contains(e.relatedTarget)) abrirMenu(false, false);
+    });
+
+    var escritorio = window.matchMedia('(min-width: 1180px)');
+    escritorio.addEventListener('change', function (e) {
+      var foco = document.activeElement;
+      abrirMenu(false, !e.matches && menu.querySelector('.nav__links').contains(foco));
+      if (e.matches && (foco === toggle || foco.classList.contains('nav__cta--compacta'))) {
+        barra.querySelector('.nav__logo').focus();
+      }
+    });
+    barra.classList.add('nav--lista');
+
+    /* La sección activa se mide debajo de la barra, también al volver con Atrás. */
+    var secciones = Array.from(menu.querySelectorAll('a[href^="#"]')).map(function (link) {
+      return { link: link, seccion: document.getElementById(link.hash.slice(1)) };
+    }).filter(function (item) { return item.seccion; });
+    var pendienteNav = false;
+    function actualizarSeccion() {
+      pendienteNav = false;
+      var linea = barra.getBoundingClientRect().bottom + 16;
+      var finPagina = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      var borde = finPagina ? window.innerHeight - 1 : linea;
+      var seccionActiva = null;
+      var ultimaPosicion = -Infinity;
+      secciones.forEach(function (item) {
+        var limites = item.seccion.getBoundingClientRect();
+        if (limites.top > borde || limites.bottom <= linea || limites.top < ultimaPosicion) return;
+        ultimaPosicion = limites.top;
+        seccionActiva = item.seccion;
+      });
+      secciones.forEach(function (item) {
+        if (item.seccion === seccionActiva) item.link.setAttribute('aria-current', 'location');
+        else item.link.removeAttribute('aria-current');
+      });
+    }
+    function pedirSeccion() {
+      if (pendienteNav) return;
+      pendienteNav = true;
+      requestAnimationFrame(actualizarSeccion);
+    }
+    window.addEventListener('scroll', pedirSeccion, { passive: true });
+    window.addEventListener('resize', pedirSeccion);
+    window.addEventListener('pageshow', pedirSeccion);
+    pedirSeccion();
   }
+
+  /* ---------- Comparador ---------- */
+  document.querySelectorAll('[data-comparador]').forEach(function (comparador) {
+    var controles = comparador.querySelector('[data-comparador-controles]');
+    var botones = controles.querySelectorAll('button');
+    function mostrar(activo) {
+      botones.forEach(function (boton) {
+        var elegido = boton === activo;
+        boton.setAttribute('aria-pressed', String(elegido));
+        document.getElementById(boton.getAttribute('aria-controls')).hidden = !elegido;
+      });
+    }
+    botones.forEach(function (boton) {
+      boton.addEventListener('click', function () { mostrar(boton); });
+    });
+    mostrar(botones[0]);
+    comparador.classList.add('comparador--listo');
+    controles.hidden = false;
+  });
 
   /* ---------- Pasos del proceso: .is-visto una sola vez ---------- */
   var pasos = document.querySelectorAll('.proceso__paso');
@@ -82,13 +164,20 @@
     }, { passive: true });
     window.addEventListener('resize', actualizar);
 
-    if (prev) prev.addEventListener('click', function () { mover(-1); });
-    if (next) next.addEventListener('click', function () { mover(1); });
+    if (prev) {
+      prev.addEventListener('click', function () { mover(-1); });
+      prev.hidden = false;
+    }
+    if (next) {
+      next.addEventListener('click', function () { mover(1); });
+      next.hidden = false;
+    }
     car.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
     });
     pista.querySelectorAll('img').forEach(function (i) { i.addEventListener('load', actualizar); });
+    car.classList.add('carrusel--listo');
     actualizar();
   });
 })();

@@ -1,4 +1,4 @@
-/* portafolio.js: copiar mail, reveal al entrar, carrusel de proyectos en celular, nav activo. Vanilla. */
+/* portafolio.js: copiar mail, carrusel de proyectos y recorrido del pedido. */
 (function () {
   'use strict';
 
@@ -30,6 +30,7 @@
 
   var estado = document.querySelector('[data-copiar-estado]');
   document.querySelectorAll('[data-copiar-mail]').forEach(function (btn) {
+    btn.hidden = false;
     var original = btn.textContent;
     var timer = null;
     btn.addEventListener('click', function () {
@@ -44,24 +45,6 @@
       });
     });
   });
-
-  /* ---------- Reveal ---------- */
-  var elementos = document.querySelectorAll('[data-reveal]');
-  if (elementos.length) {
-    if (!('IntersectionObserver' in window) || reducido.matches) {
-      elementos.forEach(function (el) { el.classList.add('is-visible'); });
-    } else {
-      var obs = new IntersectionObserver(function (entradas) {
-        entradas.forEach(function (en) {
-          if (en.isIntersecting) {
-            en.target.classList.add('is-visible');
-            obs.unobserve(en.target);
-          }
-        });
-      }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
-      elementos.forEach(function (el) { obs.observe(el); });
-    }
-  }
 
   /* ---------- Carrusel de proyectos (celular) ---------- */
   var pista = document.querySelector('[data-proy-pista]');
@@ -96,23 +79,86 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); mover(-1); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); mover(1); }
     });
+    var controlesCarrusel = document.querySelector('[data-proy-controles]');
+    pista.classList.add('practica__pista--lista');
+    if (controlesCarrusel) controlesCarrusel.hidden = false;
     actualizar();
   }
 
-  /* ---------- Nav activo ---------- */
-  var links = document.querySelectorAll('.nav__links a[href^="#"]');
-  if (links.length && 'IntersectionObserver' in window) {
-    var mapa = {};
-    links.forEach(function (a) { mapa[a.getAttribute('href').slice(1)] = a; });
-    var secs = Object.keys(mapa).map(function (id) { return document.getElementById(id); }).filter(Boolean);
-    var navObs = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        links.forEach(function (a) { a.removeAttribute('aria-current'); });
-        var a = mapa[en.target.id];
-        if (a) a.setAttribute('aria-current', 'true');
+  /* ---------- Recorrido del pedido ---------- */
+  var controles = document.querySelector('[data-pedido-controles]');
+  if (controles) {
+    var pedido = controles.closest('.pedido');
+    var botones = controles.querySelectorAll('[data-pedido]');
+    var numeros = Array.from(pedido.querySelectorAll('.pedido__numero'));
+    var transaccion = numeros[3].closest('.pedido__paso');
+    var mail = numeros[4].closest('.pedido__paso');
+    var avisoFalla = transaccion.querySelector('.pedido__aviso');
+    var avisoMail = mail.querySelector('.pedido__aviso');
+    var estadoPedido = pedido.querySelector('[data-pedido-estado]');
+    var exito = estadoPedido.textContent;
+    var animaciones = [];
+    var entradaPedido;
+
+    function detenerEntrada() {
+      if (!entradaPedido) return;
+      entradaPedido.disconnect();
+      entradaPedido = null;
+    }
+
+    function cancelarAnimaciones() {
+      animaciones.forEach(function (animacion) { animacion.cancel(); });
+      animaciones = [];
+    }
+
+    function animarPedido() {
+      if (reducido.matches || !numeros[0].animate) return;
+      var estilos = getComputedStyle(pedido);
+      var plata = estilos.getPropertyValue('--acento').trim();
+      var oro = estilos.getPropertyValue('--oro').trim();
+      animaciones = numeros.map(function (numero, i) {
+        return numero.animate([
+          { backgroundColor: plata, borderColor: plata, transform: 'scale(1)' },
+          { backgroundColor: oro, borderColor: oro, transform: 'scale(1.13)' },
+          { backgroundColor: oro, borderColor: oro, transform: 'scale(1)' }
+        ], { duration: 250, delay: i * 250, easing: 'ease-out', fill: 'backwards' });
       });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    secs.forEach(function (s) { navObs.observe(s); });
+    }
+
+    function mostrarPedido(activo) {
+      cancelarAnimaciones();
+      var falla = activo.dataset.pedido === 'falla';
+      botones.forEach(function (boton) {
+        boton.setAttribute('aria-pressed', String(boton === activo));
+      });
+      transaccion.classList.toggle('pedido__paso--falla', falla);
+      mail.classList.toggle('pedido__paso--omitido', falla);
+      avisoFalla.hidden = !falla;
+      avisoMail.hidden = !falla;
+      var estado = falla
+        ? 'Se deshace todo: no queda un cliente ni un pedido a medias, y no sale el mail.'
+        : exito;
+      if (estadoPedido.textContent !== estado) estadoPedido.textContent = estado;
+      if (!falla) animarPedido();
+    }
+
+    botones.forEach(function (boton) {
+      boton.addEventListener('click', function () {
+        detenerEntrada();
+        mostrarPedido(boton);
+      });
+    });
+    if (reducido.addEventListener) reducido.addEventListener('change', cancelarAnimaciones);
+    else reducido.addListener(cancelarAnimaciones);
+
+    controles.hidden = false;
+    if ('IntersectionObserver' in window && !reducido.matches) {
+      entradaPedido = new IntersectionObserver(function (entradas) {
+        if (!entradaPedido || !entradas.some(function (entrada) { return entrada.isIntersecting; })) return;
+        detenerEntrada();
+        animarPedido();
+      }, { threshold: 0.5 });
+      entradaPedido.observe(numeros[0]);
+    }
   }
 })();
