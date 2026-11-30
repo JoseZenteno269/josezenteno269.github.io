@@ -14,9 +14,9 @@
 /* ---------------------------------------------------------------- hero */
 .hero {
   position: relative; isolation: isolate; overflow: clip;
-  min-height: min(100svh, 900px);
-  display: flex; align-items: center;
-  padding-block: clamp(56px, 10vw, 120px);
+  min-height: min(88svh, 820px);
+  display: flex; align-items: flex-start;
+  padding-block: min(clamp(40px, 8vw, 120px), 14svh) clamp(40px, 8vw, 120px);
 }
 body { isolation: isolate; }
 .fondo-codigo, .pagina__fallback { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -29,11 +29,10 @@ body:not(.fondo--animado) .fondo-codigo { visibility: hidden; }
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background:
     linear-gradient(0deg, var(--fondo) 0%, transparent 35%),
-    linear-gradient(90deg, color-mix(in srgb, var(--fondo) 88%, transparent) 0%, color-mix(in srgb, var(--fondo) 55%, transparent) 55%, transparent 100%);
-}
-@media (max-width: 767px) {
-  .hero { min-height: min(88svh, 820px); padding-block: 40px 56px; align-items: flex-start; }
-  .fondo--animado .hero::after { background: linear-gradient(0deg, var(--fondo) 0%, transparent 35%), color-mix(in srgb, var(--fondo) 65%, transparent); }
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--fondo) 88%, transparent) 0%,
+      color-mix(in srgb, var(--fondo) 65%, transparent) max(52%, 20rem),
+      transparent max(100%, 42rem));
 }
 .hero__contenido { display: grid; gap: clamp(16px, 2.5vw, 28px); justify-items: start; }
 .hero__kicker { color: var(--oro, #D4A94F); font-family: var(--f-texto); font-weight: 500; font-size: clamp(13px, 1.3vw, 15px); letter-spacing: 0.02em; }
@@ -253,20 +252,26 @@ body:not(.fondo--animado) .fondo-codigo { visibility: hidden; }
   .fondo--animado .footer__cierre {
     background: color-mix(in srgb, var(--fondo) 85%, transparent);
   }
-
-  body:not(.fondo--animado) :is(.hero__contenido, .seccion__cabecera, .faq) {
-    position: relative;
-    isolation: isolate;
-  }
-  body:not(.fondo--animado) :is(.hero__contenido, .seccion__cabecera, .faq)::before {
-    content: "";
-    position: absolute; inset: -4px; z-index: -1; pointer-events: none;
-    border-radius: var(--radio);
-    background: rgba(10, 15, 28, 0.78);
-    background: color-mix(in srgb, var(--fondo) 78%, transparent);
-    box-shadow: 0 0 14px 6px rgba(10, 15, 28, 0.78);
-    box-shadow: 0 0 14px 6px color-mix(in srgb, var(--fondo) 78%, transparent);
-  }
+}
+body:not(.fondo--animado) :is(.hero__contenido, .seccion__cabecera, .faq) {
+  position: relative;
+  isolation: isolate;
+}
+body:not(.fondo--animado) :is(.hero__contenido, .seccion__cabecera, .faq)::before {
+  content: "";
+  position: absolute; inset: -4px; z-index: -1; pointer-events: none;
+  border-radius: var(--radio);
+  background: var(--velo-lectura-respaldo, rgba(10, 15, 28, 0.78));
+  background: color-mix(in srgb, var(--velo-lectura, var(--fondo)) 78%, transparent);
+  box-shadow: 0 0 14px 6px var(--velo-lectura-respaldo, rgba(10, 15, 28, 0.78));
+  box-shadow: 0 0 14px 6px color-mix(in srgb, var(--velo-lectura, var(--fondo)) 78%, transparent);
+}
+body:not(.fondo--animado) :is(#problemas, #caso, #proceso) .seccion__cabecera::before {
+  --velo-lectura: var(--petroleo);
+  --velo-lectura-respaldo: rgba(18, 26, 43, 0.78);
+}
+body:not(.fondo--animado) .hero__contenido::before {
+  inset-inline-end: auto; width: min(calc(100% + 8px), 58rem);
 }
 
 /* ---------------------------------------------------------------- movimiento */
@@ -336,6 +341,21 @@ body:not(.fondo--animado) .fondo-codigo { visibility: hidden; }
 }
 
 /* ---------------------------------------------------------------- consulta por WhatsApp */
+.footer__intro { display: grid; gap: 14px; }
+.footer__consulta { display: contents; }
+@media (min-width: 1024px) {
+  .footer__cierre:has(.consulta:not([hidden])) {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    grid-template-areas: "intro consulta" "acciones consulta";
+    grid-template-rows: auto 1fr;
+    align-items: start; column-gap: clamp(32px, 5vw, 72px);
+  }
+  .footer__cierre:has(.consulta:not([hidden])) .footer__intro { grid-area: intro; }
+  .footer__cierre:has(.consulta:not([hidden])) .footer__consulta {
+    grid-area: consulta; display: grid; gap: 14px; width: 100%; min-width: 0;
+  }
+  .footer__cierre:has(.consulta:not([hidden])) .footer__acciones { grid-area: acciones; }
+}
 .consulta { display: grid; gap: 14px; width: 100%; max-width: 40rem; }
 .consulta__campo { display: grid; gap: 4px; }
 .consulta label { font-weight: 600; }

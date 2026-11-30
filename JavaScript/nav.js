@@ -23,15 +23,21 @@
   var barra = document.querySelector('.nav');
   var toggle = barra && barra.querySelector('.nav__toggle');
   var menu = document.getElementById('menu');
+  var enlaces = document.getElementById('menu-enlaces');
 
   function abrirMenu(abrir, devolverFoco) {
     if (!toggle || !menu) return;
     toggle.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    toggle.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Menú');
     menu.classList.toggle('is-open', abrir);
     if (!abrir && devolverFoco) toggle.focus();
   }
 
-  if (toggle && menu) {
+  if (toggle && menu && enlaces) {
+    function esParteDelMenu(elemento) {
+      return toggle.contains(elemento) || enlaces.contains(elemento);
+    }
+
     toggle.addEventListener('click', function () {
       abrirMenu(toggle.getAttribute('aria-expanded') !== 'true');
     });
@@ -50,14 +56,21 @@
       }
     });
 
+    document.addEventListener('click', function (e) {
+      if (menu.classList.contains('is-open') && !esParteDelMenu(e.target)) {
+        abrirMenu(false, enlaces.contains(document.activeElement));
+      }
+    });
     barra.addEventListener('focusout', function (e) {
-      if (e.relatedTarget && !barra.contains(e.relatedTarget)) abrirMenu(false, false);
+      if (menu.classList.contains('is-open') && e.relatedTarget && !esParteDelMenu(e.relatedTarget)) {
+        abrirMenu(false, false);
+      }
     });
 
     var escritorio = window.matchMedia('(min-width: 1180px)');
     escritorio.addEventListener('change', function (e) {
       var foco = document.activeElement;
-      abrirMenu(false, !e.matches && menu.querySelector('.nav__links').contains(foco));
+      abrirMenu(false, !e.matches && enlaces.contains(foco));
       if (e.matches && (foco === toggle || foco.classList.contains('nav__cta--compacta'))) {
         barra.querySelector('.nav__logo').focus();
       }

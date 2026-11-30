@@ -161,13 +161,38 @@ button, input { font: inherit; color: inherit; }
     overscroll-behavior: contain;
   }
   .nav--lista .nav__link {
-    min-height: 52px; padding-inline: 0; font-size: 1.125rem; border-radius: 0;
+    min-height: 48px; padding-inline: 0; font-size: 1.125rem; border-radius: 0;
     border-bottom: 1px solid var(--borde);
   }
 }
+@media (min-width: 560px) and (max-width: 1179.98px) {
+  .nav--lista .nav__menu.is-open .nav__links {
+    inset-inline: auto var(--gutter); top: calc(100% + 8px);
+    width: clamp(240px, 34vw, 300px); padding: 4px 12px;
+    max-height: calc(100svh - var(--nav-alto) - 17px);
+    background: var(--superficie); border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+  .nav--lista .nav__link { min-height: 44px; padding-inline: 4px; font-size: 1rem; }
+  .nav--lista .nav__link--portafolio,
+  .nav--lista .nav__link--negocio { border-bottom: 0; }
+}
+.nav__toggle path { transform-box: fill-box; transform-origin: center; }
+.nav__toggle[aria-expanded="true"] path:first-child { transform: translateY(4px) rotate(45deg); }
+.nav__toggle[aria-expanded="true"] path:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+@media (max-width: 1179.98px) and (prefers-reduced-motion: no-preference) {
+  .nav__toggle path { transition: transform var(--t) var(--ease); }
+  .nav--lista .nav__menu.is-open .nav__links { animation: nav-abrir var(--t) var(--ease) both; }
+}
+@keyframes nav-abrir {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (max-width: 419.98px) {
   .nav--lista .nav__cta { display: none; }
-  .nav--lista .nav__links .nav__link.nav__cta--compacta { display: flex; }
+  .nav--lista .nav__links .nav__link.nav__cta--compacta { display: flex; min-height: 48px; }
 }
 
 /* ---------------------------------------------------------------- footer */

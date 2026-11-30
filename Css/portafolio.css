@@ -24,7 +24,12 @@
 .fondo-codigo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 1; transition: opacity .4s ease; }
 .fondo-codigo--tenue { opacity: 0.85; }
 body:not(.fondo--animado) .fondo-codigo { visibility: hidden; }
-.hero { position: relative; overflow: clip; display: flex; align-items: center; min-height: min(calc(100svh - var(--nav-alto)), 860px); padding-block: clamp(56px, 10vw, 120px); background: transparent; }
+.hero {
+  position: relative; overflow: clip; display: flex; align-items: flex-start;
+  min-height: min(calc(100svh - var(--nav-alto)), 860px);
+  padding-block: min(clamp(40px, 8vw, 120px), 14svh) clamp(40px, 8vw, 120px);
+  background: transparent;
+}
 body { isolation: isolate; }
 .hero__fallback { position: absolute; inset: 0; z-index: -2; }
 .hero--3d .hero__fallback { display: none; }
@@ -115,7 +120,7 @@ body { isolation: isolate; }
 .carrusel-btn:disabled { opacity: 0.4; cursor: default; }
 
 /* celular: carrusel */
-.practica__pista { display: grid; grid-auto-flow: column; grid-auto-columns: 85%; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 4px; }
+.practica__pista { display: grid; min-width: 0; grid-auto-flow: column; grid-auto-columns: 85%; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 4px; }
 .practica__pista--lista { scrollbar-width: none; }
 .practica__pista > li { scroll-snap-align: start; display: flex; min-width: 0; }
 .practica__pista:focus-visible { outline-offset: 4px; border-radius: var(--radio); }
@@ -130,12 +135,12 @@ body { isolation: isolate; }
 .proyecto__links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
 
 @media (min-width: 640px) {
-  .carrusel-botones { display: none; }
-  .practica__pista { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; }
-  .practica__pista > li { scroll-snap-align: none; }
+  .practica__pista { grid-auto-columns: 46%; }
 }
 @media (min-width: 1024px) {
-  .practica__pista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .carrusel-botones { display: none; }
+  .practica__pista { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; scroll-snap-type: none; }
+  .practica__pista > li { scroll-snap-align: none; }
 }
 
 /* ---------------------------------------------------------------- recorrido */
@@ -170,9 +175,16 @@ body { isolation: isolate; }
 .negocio__acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (min-width: 720px) { .negocio__items { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1000px) {
-  .negocio__grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; column-gap: clamp(32px, 5vw, 72px); }
-  .negocio__items { grid-template-columns: minmax(0, 1fr); }
-  .negocio__acciones { grid-column: 2; }
+  .negocio__grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "titulo lista" "titulo acciones";
+    grid-template-rows: auto 1fr;
+    align-items: start; gap: 14px clamp(32px, 5vw, 72px);
+  }
+  .negocio__grid > :first-child { grid-area: titulo; }
+  .negocio__titulo { font-size: clamp(2rem, 3.5vw, 3.25rem); max-width: none; }
+  .negocio__items { grid-area: lista; grid-template-columns: minmax(0, 1fr); }
+  .negocio__acciones { grid-area: acciones; }
 }
 
 /* ---------------------------------------------------------------- pie */

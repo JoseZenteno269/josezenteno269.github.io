@@ -117,11 +117,11 @@ ORDER BY Cantidad DESC;</pre>
 <header class="nav">
   <div class="contenedor nav__barra">
     <a class="nav__logo marca" href="index.html" aria-label="José Zenteno, ir al portafolio"><span aria-hidden="true">Jos<span class="tilde">e</span> Zenteno</span></a>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menú">
-      <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu-enlaces" aria-label="Menú">
+      <svg width="20" height="20" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5h14"/><path d="M2 13h14"/></g></svg>
     </button>
     <div class="nav__menu" id="menu">
-      <nav class="nav__links" aria-label="Principal">
+      <nav class="nav__links" id="menu-enlaces" aria-label="Principal">
         <a class="nav__link" href="#problemas">Problemas</a>
         <a class="nav__link" href="#servicios">Cómo ayudo</a>
         <a class="nav__link" href="#caso">Proyecto en uso</a>
@@ -459,26 +459,30 @@ ORDER BY Cantidad DESC;</pre>
 <footer class="footer" id="contacto" aria-labelledby="contacto-titulo">
   <div class="contenedor">
     <div class="footer__cierre" data-reveal>
-      <h2 class="footer__titulo" id="contacto-titulo">Contame qué necesitás</h2>
-      <p>Escribime y te respondo yo, sin vueltas.</p>
-      <form class="consulta" data-consulta method="post" hidden>
-        <div class="consulta__campo">
-          <label for="consulta-nombre">Nombre</label>
-          <input id="consulta-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required>
+      <div class="footer__intro">
+        <h2 class="footer__titulo" id="contacto-titulo">Contame qué necesitás</h2>
+        <p>Escribime y te respondo yo, sin vueltas.</p>
+      </div>
+      <div class="footer__consulta">
+        <form class="consulta" data-consulta method="post" hidden>
+          <div class="consulta__campo">
+            <label for="consulta-nombre">Nombre</label>
+            <input id="consulta-nombre" name="nombre" type="text" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="consulta__campo">
+            <label for="consulta-negocio">Tu negocio</label>
+            <input id="consulta-negocio" name="negocio" type="text" autocomplete="organization" maxlength="100" required>
+          </div>
+          <div class="consulta__campo consulta__detalle">
+            <label for="consulta-detalle">Qué necesitás</label>
+            <textarea id="consulta-detalle" name="detalle" rows="4" maxlength="800" required></textarea>
+          </div>
+          <button class="btn btn--formulario consulta__acciones" type="submit">Abrir WhatsApp</button>
+        </form>
+        <div data-consulta-respuesta hidden>
+          <p data-consulta-estado role="status" tabindex="-1"></p>
+          <a class="btn btn--secundario" data-consulta-link href="https://wa.me/5491124080590" target="_blank" rel="noopener noreferrer">Abrí WhatsApp con tu mensaje</a>
         </div>
-        <div class="consulta__campo">
-          <label for="consulta-negocio">Tu negocio</label>
-          <input id="consulta-negocio" name="negocio" type="text" autocomplete="organization" maxlength="100" required>
-        </div>
-        <div class="consulta__campo consulta__detalle">
-          <label for="consulta-detalle">Qué necesitás</label>
-          <textarea id="consulta-detalle" name="detalle" rows="4" maxlength="800" required></textarea>
-        </div>
-        <button class="btn btn--formulario consulta__acciones" type="submit">Abrir WhatsApp</button>
-      </form>
-      <div data-consulta-respuesta hidden>
-        <p data-consulta-estado role="status" tabindex="-1"></p>
-        <a class="btn btn--secundario" data-consulta-link href="https://wa.me/5491124080590" target="_blank" rel="noopener noreferrer">Abrí WhatsApp con tu mensaje</a>
       </div>
       <div class="footer__acciones">
         <a class="btn btn--secundario" data-whatsapp-directo href="https://wa.me/5491124080590?text=Hola%20Jos%C3%A9%2C%20vi%20tu%20p%C3%A1gina%20y%20quiero%20consultar%20por%20un%20proyecto" target="_blank" rel="noopener noreferrer">Escribime por WhatsApp</a>
