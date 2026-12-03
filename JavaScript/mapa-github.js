@@ -28,21 +28,25 @@
 
   function validar(datos) {
     const lista = datos?.contributions;
-    if (!Array.isArray(lista) || !lista.length || lista.length > 366 ||
-        !Number.isSafeInteger(datos.total?.lastYear) || datos.total.lastYear < 0) return null;
+    if (!Array.isArray(lista) || lista.length > 1000) return null;
 
-    const dias = [];
+    const diasPorFecha = new Map();
     for (const entrada of lista) {
       if (typeof entrada?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(entrada.date) ||
-          !Number.isSafeInteger(entrada.count) || entrada.count < 0 ||
-          !Number.isInteger(entrada.level) || entrada.level < 0 || entrada.level > 4) return null;
+        !Number.isSafeInteger(entrada.count) || entrada.count < 0 ||
+        !Number.isInteger(entrada.level) || entrada.level < 0 || entrada.level > 4) continue;
       const fechaUtc = new Date(entrada.date + 'T00:00:00Z');
-      if (!Number.isFinite(fechaUtc.getTime()) || fechaUtc.toISOString().slice(0, 10) !== entrada.date) return null;
-      dias.push({ fecha: entrada.date, fechaUtc, cantidad: entrada.count, nivel: entrada.level });
+      if (!Number.isFinite(fechaUtc.getTime()) || fechaUtc.toISOString().slice(0, 10) !== entrada.date) continue;
+      diasPorFecha.set(entrada.date, { fecha: entrada.date, fechaUtc, cantidad: entrada.count, nivel: entrada.level });
     }
-    dias.sort((a, b) => a.fechaUtc - b.fechaUtc);
-    if (dias.some((dia, i) => i > 0 && dia.fechaUtc - dias[i - 1].fechaUtc !== diaMs)) return null;
-    return { dias, totalAnual: datos.total.lastYear };
+    const dias = [...diasPorFecha.values()].sort((a, b) => a.fechaUtc - b.fechaUtc).slice(-371);
+    if (!dias.length) return null;
+
+    const totalInformado = datos.total?.lastYear;
+    const totalAnual = Number.isSafeInteger(totalInformado) && totalInformado >= 0
+      ? totalInformado
+      : dias.reduce((suma, dia) => suma + dia.cantidad, 0);
+    return { dias, totalAnual };
   }
 
   function domingo(fechaUtc) {
@@ -125,14 +129,24 @@
     const tiempo = setTimeout(() => control.abort(), 6000);
     try {
       const respuesta = await fetch(endpoint, { signal: control.signal });
-      if (!respuesta.ok) return;
+      if (!respuesta.ok) {
+        console.warn('[mapa-github] Respuesta HTTP no exitosa:', respuesta.status);
+        return;
+      }
       const datos = validar(await respuesta.json());
-      if (!datos) return;
+      if (!datos) {
+        console.warn('[mapa-github] Datos de contribuciones inválidos.');
+        return;
+      }
       dibujar(datos);
       const cambiarPeriodo = () => dibujar(datos);
       if (amplia.addEventListener) amplia.addEventListener('change', cambiarPeriodo);
       else amplia.addListener(cambiarPeriodo);
-    } catch {
+    } catch (error) {
+      const motivo = error?.name === 'AbortError'
+        ? 'Se agotó el tiempo de espera de la consulta.'
+        : 'Error al cargar el mapa de contribuciones.';
+      console.warn('[mapa-github] ' + motivo, error);
       mapa.hidden = true;
     } finally {
       clearTimeout(tiempo);
