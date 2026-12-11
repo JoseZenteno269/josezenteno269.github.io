@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Página no encontrada | José Zenteno</title>
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0A0F1C">
+  <meta name="theme-color" content="#101214">
+  <link rel="icon" href="/iconos/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="/iconos/Logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/iconos/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap">
   <link rel="stylesheet" href="/Css/marca.css">
+  <link rel="stylesheet" href="/Css/tema.css">
+  <link rel="stylesheet" href="/Css/botones.css">
   <style>
     @font-face {
       font-family: "ROG Fonts";
@@ -22,9 +26,10 @@
       display: grid; align-content: center; justify-items: center; gap: 16px;
       text-align: center;
     }
-    .error__codigo { font-size: clamp(64px, 16vw, 140px); line-height: 1; color: var(--oro); }
+    .error__codigo { font-size: clamp(64px, 16vw, 140px); line-height: 1; color: var(--texto-suave); }
     .error__titulo { font-size: clamp(28px, 5vw, 48px); }
     .error__texto { color: var(--texto-suave); max-width: 42ch; }
+    .error__texto a { display: inline-flex; align-items: center; min-height: 44px; }
   </style>
 </head>
 <body>
@@ -33,6 +38,7 @@
     <h1 class="error__titulo">Esta página no existe</h1>
     <p class="error__texto">Puede que el link esté mal escrito o que la página se haya movido.</p>
     <a class="btn btn--secundario" href="/">Volvé al inicio</a>
+    <p class="error__texto" lang="en">Page not found. <a href="/en/" hreflang="en">Go to the English home page</a>.</p>
   </main>
 </body>
 </html>

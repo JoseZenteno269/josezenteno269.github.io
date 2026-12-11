@@ -1,0 +1,65 @@
+:is(.btn, .lab-texto-animado) {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  transition: none;
+}
+
+.btn {
+  --boton-fondo: var(--superficie);
+  min-height: 44px;
+  padding: .75em 28px;
+  border-radius: 999px;
+  background: var(--boton-fondo);
+  box-shadow: 0 0 5px var(--halo-boton);
+  line-height: 1.25;
+}
+
+.btn--primario { --boton-fondo: var(--acento); color: var(--texto-sobre-acento); }
+.btn--primario:hover { background: var(--boton-fondo); color: var(--texto-sobre-acento); }
+.btn--secundario { border-color: var(--verde-medio); color: var(--texto); }
+.btn--secundario:hover { background: var(--boton-fondo); color: var(--texto); border-color: var(--verde-claro); }
+.btn--icono { width: 44px; height: 44px; padding: 0; }
+.btn:active { transform: scale(.98); }
+
+.lab .btn:not(.btn--pastilla, .lab-carpeta__hoja .btn),
+.lab-texto-animado { border-radius: var(--radio); }
+
+:is(.btn, .lab-texto-animado)::before,
+:is(.btn, .lab-texto-animado)::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  opacity: 0;
+}
+
+:is(.btn, .lab-texto-animado)::before {
+  inset: 1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--boton-fondo, var(--superficie));
+}
+
+:is(.btn, .lab-texto-animado)::after {
+  top: 50%;
+  left: 50%;
+  width: max(115%, 96px);
+  aspect-ratio: 1;
+  z-index: -2;
+  background: conic-gradient(transparent 5%, var(--verde) 30%, var(--morado) 48%, var(--cian) 56%, transparent 72%);
+  transform: translate(-50%, -50%);
+}
+
+:is(.btn, .lab-texto-animado):is(:hover, :focus-visible)::before,
+:is(.btn, .lab-texto-animado):is(:hover, :focus-visible)::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.btn, .lab-texto-animado):is(:hover, :focus-visible)::after {
+    animation: boton-giro 2.5s linear infinite;
+  }
+}
+
+@keyframes boton-giro { to { transform: translate(-50%, -50%) rotate(1turn); } }
+
+.nav__cta { padding-inline: 18px; }
+.nav--lista .nav__links .nav__link.nav__cta--compacta { border-radius: 999px; }

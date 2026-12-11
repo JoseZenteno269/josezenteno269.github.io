@@ -1,34 +1,26 @@
-/* Navegación, aparición de bloques, comparador y carrusel de capturas. */
+/* Navegación, comparador y carrusel de capturas. */
 (function () {
   'use strict';
 
   var reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
   function comportamiento() { return reducido.matches ? 'auto' : 'smooth'; }
 
-  /* ---------- Aparición al entrar ---------- */
-  var elementos = document.querySelectorAll('[data-reveal]');
-  if (elementos.length && 'IntersectionObserver' in window && !reducido.matches) {
-    var obs = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        en.target.classList.add('is-visible');
-        obs.unobserve(en.target);
-      });
-    }, { rootMargin: '100000px 0px 0px 0px' });
-    elementos.forEach(function (el) { obs.observe(el); });
-    document.documentElement.classList.add('reveal-listo');
-  }
-
   /* ---------- Menú ---------- */
+  var textosMenu = /^en(?:-|$)/i.test(document.documentElement.lang)
+    ? { abierto: 'Close menu', cerrado: 'Menu' }
+    : { abierto: 'Cerrar menú', cerrado: 'Menú' };
   var barra = document.querySelector('.nav');
   var toggle = barra && barra.querySelector('.nav__toggle');
   var menu = document.getElementById('menu');
   var enlaces = document.getElementById('menu-enlaces');
+  var acciones = barra && barra.querySelector('.nav__acciones');
+  var idiomas = barra && barra.querySelector('.nav__idiomas');
+  var cta = barra && barra.querySelector('.nav__cta');
 
   function abrirMenu(abrir, devolverFoco) {
     if (!toggle || !menu) return;
     toggle.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-    toggle.setAttribute('aria-label', abrir ? 'Cerrar menú' : 'Menú');
+    toggle.setAttribute('aria-label', abrir ? textosMenu.abierto : textosMenu.cerrado);
     menu.classList.toggle('is-open', abrir);
     if (!abrir && devolverFoco) toggle.focus();
   }
@@ -62,19 +54,39 @@
       }
     });
     barra.addEventListener('focusout', function (e) {
-      if (menu.classList.contains('is-open') && e.relatedTarget && !esParteDelMenu(e.relatedTarget)) {
+      if (menu.classList.contains('is-open') && e.relatedTarget && !esParteDelMenu(e.relatedTarget) && e.relatedTarget !== cta) {
         abrirMenu(false, false);
       }
     });
 
     var escritorio = window.matchMedia('(min-width: 1180px)');
-    escritorio.addEventListener('change', function (e) {
+    function ordenarMenu() {
+      var fila = toggle.parentElement;
       var foco = document.activeElement;
-      abrirMenu(false, !e.matches && enlaces.contains(foco));
-      if (e.matches && (foco === toggle || foco.classList.contains('nav__cta--compacta'))) {
-        barra.querySelector('.nav__logo').focus();
+      abrirMenu(false, false);
+      // El panel va después de los controles de la barra en el orden de Tab móvil.
+      if (acciones) {
+        if (escritorio.matches) {
+          fila.insertBefore(menu, acciones);
+          acciones.prepend(idiomas);
+        } else {
+          fila.insertBefore(idiomas, toggle);
+          fila.append(menu);
+        }
+      } else if (escritorio.matches) {
+        menu.append(cta);
+      } else {
+        menu.prepend(cta);
       }
-    });
+      if (!escritorio.matches && enlaces.contains(foco)) toggle.focus();
+      else if (escritorio.matches && (foco === toggle || foco.classList.contains('nav__cta--compacta'))) {
+        barra.querySelector('.nav__logo').focus();
+      } else if (barra.contains(foco) && document.activeElement !== foco) {
+        foco.focus({ preventScroll: true });
+      }
+    }
+    escritorio.addEventListener('change', ordenarMenu);
+    ordenarMenu();
     barra.classList.add('nav--lista');
 
     /* La sección activa se mide debajo de la barra, también al volver con Atrás. */
@@ -129,24 +141,6 @@
     comparador.classList.add('comparador--listo');
     controles.hidden = false;
   });
-
-  /* ---------- Pasos del proceso: .is-visto una sola vez ---------- */
-  var pasos = document.querySelectorAll('.proceso__paso');
-  if (pasos.length) {
-    if ('IntersectionObserver' in window) {
-      var obs = new IntersectionObserver(function (entradas) {
-        entradas.forEach(function (en) {
-          if (en.isIntersecting) {
-            en.target.classList.add('is-visto');
-            obs.unobserve(en.target);
-          }
-        });
-      }, { threshold: 0.4 });
-      pasos.forEach(function (p) { obs.observe(p); });
-    } else {
-      pasos.forEach(function (p) { p.classList.add('is-visto'); });
-    }
-  }
 
   /* ---------- Carrusel ---------- */
   document.querySelectorAll('[data-carrusel]').forEach(function (car) {

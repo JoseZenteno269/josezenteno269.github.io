@@ -7,6 +7,7 @@
 DESIGN.md
 PRODUCT.md
 shots/
+cv-fuente/
 
 # Capturas y registros de Playwright / herramientas de prueba
 .playwright-mcp/
@@ -35,3 +36,13 @@ desktop.ini
 # Variables de entorno y secretos
 .env
 .env.*
+
+# Pruebas locales, no se suben
+lab/
+
+# Página de negocio: queda solo local hasta nuevo aviso
+negocio/
+
+# Dependencias que solo usa el lab
+package.json
+package-lock.json

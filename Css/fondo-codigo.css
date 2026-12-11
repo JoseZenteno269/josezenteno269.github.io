@@ -1,0 +1,41 @@
+/* fondo-codigo.css: patrón de tokens de código en grilla para contenedores con position: relative; overflow: hidden; isolation: isolate */
+
+.fondo-codigo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+.fondo-codigo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  background-position: 0 0;
+  background-size: var(--fondo-codigo-size, 576px 448px);
+  background-image: var(--fondo-codigo-base, none);
+  opacity: 0.12;
+}
+
+/* Variante color: tokens coloreados por lenguaje a baja opacidad */
+.fondo-codigo[data-fondo-codigo="color"]::before {
+  background-image: var(--fondo-codigo-color, none);
+  opacity: 0.2;
+}
+
+.fondo-codigo[data-fondo-codigo="linterna"]::before { content: none; }
+
+.fondo-codigo__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fondo-codigo--fijo {
+  position: fixed;
+  z-index: -1;
+}

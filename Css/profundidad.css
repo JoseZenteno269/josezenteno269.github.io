@@ -1,0 +1,224 @@
+/* Esencia 3D y glassmorphism: perspectiva, capas con translateZ, reflejo, sombra opuesta y entrada al scrollear. */
+
+:is(.profundidad-marco, .lab-vidrio__grupo li, .lab-vidrio__escenario) {
+  perspective: 900px;
+}
+
+/* Entrada única desde -60px en Z; separada de la tarjeta para no frenar la inclinación del puntero. */
+.profundidad-entrada {
+  transform-style: preserve-3d;
+  /* Al inclinarse, media tarjeta queda detrás de este plano: sin esto se roba el clic de los botones. */
+  pointer-events: none;
+}
+
+.profundidad-entrada > * { pointer-events: auto; }
+
+.profundidad-entrada.profundidad--pendiente {
+  opacity: 0;
+  transform: translateZ(-60px);
+}
+
+.profundidad-entrada.profundidad--activa {
+  animation: profundidad-entrada 620ms var(--ease);
+}
+
+@keyframes profundidad-entrada {
+  from { opacity: 0; transform: translateZ(-60px); }
+}
+
+/* El contenedor 3D no lleva overflow: hidden ni backdrop-filter para no aplanar el translateZ de sus hijos. */
+:is(.lab-vidrio__tarjeta, .lab-vidrio__ficha, .profundidad-panel) {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+
+.lab-vidrio__ficha, .profundidad-panel { z-index: 0; }
+
+/* Sombra proyectada que se desplaza al revés de la inclinación animando solo transform. */
+:is(.lab-vidrio__tarjeta, .lab-vidrio__ficha, .profundidad-panel)::before {
+  content: "";
+  position: absolute;
+  inset: 10px 8px 6px;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--fondo) 65%, transparent);
+  box-shadow: 0 0 28px 6px color-mix(in srgb, var(--fondo) 72%, transparent);
+  transform: translate3d(var(--sx, 0px), var(--sy, 14px), -22px);
+  pointer-events: none;
+}
+
+.lab-vidrio__ficha::before {
+  inset: 6px 5px 4px;
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--fondo) 58%, transparent);
+  transform: translate3d(var(--sx, 0px), var(--sy, 8px), -14px);
+}
+
+.profundidad-panel {
+  border-radius: 16px;
+  padding: clamp(22px, 3.5vw, 42px);
+}
+
+/* Lámina de vidrio con desenfoque, borde degradado y reflejo especular que sigue al puntero. */
+.lab-vidrio__reflejo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--superficie) 82%, transparent);
+  -webkit-backdrop-filter: blur(13px) saturate(140%);
+  backdrop-filter: blur(13px) saturate(140%);
+  box-shadow: inset 0 0 0 1px var(--borde);
+  pointer-events: none;
+  transform: translateZ(0);
+}
+
+.lab-vidrio__ficha > .lab-vidrio__reflejo {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--superficie-2) 93%, transparent), color-mix(in srgb, var(--superficie) 78%, transparent));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.lab-vidrio__reflejo::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background:
+    radial-gradient(
+      ellipse 30% 40% at 50% 50%,
+      color-mix(in srgb, var(--morado-claro) 22%, transparent),
+      color-mix(in srgb, var(--cian) 12%, transparent) 36%,
+      color-mix(in srgb, var(--verde) 6%, transparent) 62%,
+      transparent
+    ),
+    linear-gradient(
+      118deg,
+      transparent 43%,
+      color-mix(in srgb, var(--morado-claro) 8%, transparent) 49%,
+      color-mix(in srgb, var(--verde-claro) 5%, transparent) 51%,
+      transparent 57%
+    );
+  opacity: calc(.08 + var(--lo, 0) * .92);
+  transform: translate3d(var(--lx, 0px), var(--ly, 0px), 0);
+  pointer-events: none;
+}
+
+.lab-vidrio__reflejo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--borde) 85%, var(--cian)) 0%,
+    var(--borde) 22%,
+    color-mix(in srgb, var(--cian) 65%, var(--borde)) 35%,
+    color-mix(in srgb, var(--morado-claro) 78%, var(--borde)) 45%,
+    color-mix(in srgb, var(--verde-claro) 48%, var(--borde)) 54%,
+    color-mix(in srgb, var(--verde) 35%, var(--borde)) 61%,
+    color-mix(in srgb, var(--cian) 48%, var(--borde)) 69%,
+    var(--borde) 79%,
+    color-mix(in srgb, var(--verde) 22%, var(--borde)) 100%
+  );
+  background-size: 215% 215%;
+  background-position: var(--bx, 50%) var(--by, 50%);
+  opacity: calc(.48 + var(--lo, 0) * .52);
+  mask: linear-gradient(var(--fondo) 0 0) content-box, linear-gradient(var(--fondo) 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Capas internas en Z: solo foto e íconos usan translateZ; el texto nunca se transforma para evitar rasterizado borroso. */
+.lab-vidrio__ficha > :is(img, svg),
+.quien__foto > img {
+  position: relative;
+  z-index: 2;
+  transform: translateZ(34px);
+}
+
+.quien__foto > img {
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--fondo) 60%, transparent);
+}
+
+.profundidad-capa--frente,
+.lab-vidrio__tarjeta > .btn {
+  position: relative;
+  z-index: 2;
+  transform: none;
+}
+
+.lab-vidrio__ficha > .lab-vidrio__nombre,
+.lab-vidrio__tarjeta > :is(h3, p),
+.profundidad-capa--fondo {
+  position: relative;
+  z-index: 1;
+  transform: none;
+}
+
+@keyframes profundidad-entrada-plana {
+  from { opacity: 0; }
+}
+
+@media (max-width: 1023px), (hover: none), (pointer: coarse) {
+  :is(.profundidad-marco, .lab-vidrio__grupo li, .lab-vidrio__escenario) {
+    perspective: none;
+  }
+
+  :is(.profundidad-entrada, .profundidad-entrada.profundidad--pendiente, .lab-vidrio__tarjeta, .lab-vidrio__ficha, .profundidad-panel) {
+    transform-style: flat;
+    transform: none;
+  }
+
+  .profundidad-entrada.profundidad--activa {
+    animation-name: profundidad-entrada-plana;
+  }
+
+  .lab-vidrio__ficha > :is(img, svg),
+  .quien__foto > img {
+    transform: none;
+  }
+
+  .lab-vidrio__reflejo {
+    background: color-mix(in srgb, var(--superficie) 94%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: none;
+  }
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  :is(.lab-vidrio__tarjeta, .lab-vidrio__ficha, .profundidad-panel),
+  .lab-vidrio__ficha > :is(img, svg, .lab-vidrio__nombre),
+  .lab-vidrio__tarjeta > :is(h3, p, .btn),
+  .quien__foto > img,
+  .profundidad-capa--frente,
+  .profundidad-capa--fondo {
+    transform: none;
+    transition: none;
+  }
+
+  :is(.lab-vidrio__tarjeta, .lab-vidrio__ficha, .profundidad-panel)::before {
+    transform: translateY(10px);
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profundidad-entrada:is(.profundidad--pendiente, .profundidad--activa) {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+
+  .lab-vidrio__reflejo::before {
+    opacity: .08;
+    transform: none;
+  }
+
+  .lab-vidrio__reflejo::after {
+    background-position: 50% 50%;
+    opacity: .48;
+  }
+}

@@ -1,0 +1,20 @@
+[data-scramble-texto] { font-kerning: none; font-variant-ligatures: none; }
+
+.lab-palabra { white-space: nowrap; }
+.lab-letra { position: relative; display: inline-block; }
+
+.lab-letra__simbolo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--texto-acento-fuerte);
+  font-family: var(--f-mono);
+  font-size: .72em;
+  pointer-events: none;
+  overflow: clip;
+}
+
+[data-scramble^="hero"] .lab-letra__simbolo { color: color-mix(in srgb, var(--verde) 70%, var(--texto)); }
+
+.lab-letra:has(.lab-letra__simbolo:not([hidden])) .lab-letra__final { visibility: hidden; }

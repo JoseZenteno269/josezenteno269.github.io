@@ -10,32 +10,40 @@
 <meta property="og:locale" content="es_AR">
 <meta property="og:site_name" content="José Zenteno">
 <meta property="og:title" content="José Zenteno: desarrollador backend junior">
-<meta property="og:description" content="Proyectos backend en C#, .NET y Java de José Zenteno. Conocé ZUNOX 3D, el sistema de pedidos que hicimos en equipo y que usa un negocio real.">
+<meta property="og:description" content="Proyectos backend en C#, .NET y Java de José Zenteno. Conocé ZUNOX 3D, el sistema de pedidos que hicimos en equipo y que usa un negocio de impresión 3D.">
 <meta property="og:url" content="https://josezenteno.dev/">
 <meta property="og:image" content="https://josezenteno.dev/Imagenes/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="José Zenteno, desarrollador backend junior: C#, .NET y Java">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="iconos/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="iconos/Logo.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0A0F1C">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="theme-color" content="#101214">
 <link rel="canonical" href="https://josezenteno.dev/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="alternate" hreflang="es" href="https://josezenteno.dev/">
+<link rel="alternate" hreflang="en" href="https://josezenteno.dev/en/">
+<link rel="alternate" hreflang="x-default" href="https://josezenteno.dev/">
 <link rel="preload" href="Fuentes/AsusRog-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="Css/marca.css">
+<link rel="stylesheet" href="Css/tema.css">
+<link rel="stylesheet" href="Css/fondo-codigo.css">
+<link rel="stylesheet" href="Css/scramble.css">
+<link rel="stylesheet" href="Css/carpeta.css">
+<link rel="stylesheet" href="Css/libro.css">
+<link rel="stylesheet" href="Css/vidrio.css">
+<link rel="stylesheet" href="Css/profundidad.css">
 <link rel="stylesheet" href="Css/portafolio.css">
-<style>
-  @font-face { font-family: "ROG Fonts"; src: url("Fuentes/AsusRog-Regular.ttf") format("truetype"); font-display: swap; }
-  .tilde { position: relative; display: inline-block; line-height: 1; }
-  .tilde::after { content: ""; position: absolute; left: 38%; top: -0.02em; width: .26em; height: .1em; background: currentColor; transform: skewX(-40deg); border-radius: 2px; }
-</style>
+<link rel="stylesheet" href="Css/botones.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css" media="(min-width: 1024px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)">
+<script id="lenis" src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js" async></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"José Zenteno","jobTitle":"Desarrollador backend junior","url":"https://josezenteno.dev/","address":{"@type":"PostalAddress","addressLocality":"Pilar","addressRegion":"Buenos Aires","addressCountry":"AR"},"sameAs":["https://github.com/JoseZenteno269","https://www.linkedin.com/in/jose-zenteno-357813235/"]}
 </script>
 </head>
 <body>
+<div class="fondo-codigo fondo-codigo--fijo" data-fondo-codigo="linterna" aria-hidden="true"></div>
 <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <header class="nav">
@@ -51,12 +59,14 @@
         <a class="nav__link" href="#proyectos">Proyectos</a>
         <a class="nav__link" href="#recorrido">Recorrido</a>
         <a class="nav__link" href="#contacto">Contacto</a>
-        <a class="nav__link nav__link--negocio" href="negocios.html">Para tu negocio</a>
         <a class="nav__link nav__cta--compacta btn btn--primario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
       </nav>
-      <div class="nav__acciones">
-        <a class="btn btn--primario nav__cta" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
+    </div>
+    <div class="nav__acciones">
+      <div class="nav__idiomas" role="group" aria-label="Idioma">
+        <span lang="es" aria-current="true">ES</span><span aria-hidden="true">|</span><a href="en/" lang="en" hreflang="en">EN</a>
       </div>
+      <a class="btn btn--primario nav__cta" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
     </div>
   </div>
 </header>
@@ -64,409 +74,626 @@
 <main id="contenido">
 
   <section class="hero" id="inicio" aria-labelledby="hero-titulo">
-    <canvas id="codigo3d" class="fondo-codigo" data-modo="hero" aria-hidden="true"></canvas>
-    <div class="hero__fallback fondo-estatico" aria-hidden="true">
-      <pre>app.MapPost("/pedidos", async (Pedido p, Db db) =&gt; {
-    await db.GuardarAsync(p);
-    return Results.Created($"/pedidos/{p.Id}", p);
-});
-
-SELECT c.Nombre, p.Estado
-FROM Pedidos p JOIN Clientes c ON c.Id = p.ClienteId
-WHERE p.Estado = 'En preparación'
-ORDER BY p.Fecha DESC;
-
-@GetMapping("/productos")
-public List&lt;Producto&gt; listar() {
-    return repo.findAll();
-}
-
-app.MapGet("/pedidos/{id:int}", async (int id, Db db) =&gt; {
-    var pedido = await db.Pedidos.FindAsync(id);
-    return pedido is null
-        ? Results.NotFound()
-        : Results.Ok(pedido);
-});
-
-SELECT c.Id, c.Nombre, COUNT(p.Id) AS Cantidad
-FROM Clientes c
-LEFT JOIN Pedidos p ON p.ClienteId = c.Id
-GROUP BY c.Id, c.Nombre
-ORDER BY Cantidad DESC;
-
-public record ProductoDto(int Id, string Nombre, decimal Precio);
-
-app.MapGet("/productos", async (Db db) =&gt;
-    await db.Productos
-        .Where(p =&gt; p.Stock &gt; 0)
-        .OrderBy(p =&gt; p.Nombre)
-        .Select(p =&gt; new ProductoDto(p.Id, p.Nombre, p.Precio))
-        .ToListAsync()
-);
-
-UPDATE Pedidos
-SET Estado = 'Listo'
-WHERE Id = @pedidoId AND Estado = 'En preparación';
-
-@GetMapping("/productos/{id}")
-public ResponseEntity&lt;Producto&gt; buscar(@PathVariable Long id) {
-    return repo.findById(id)
-        .map(ResponseEntity::ok)
-        .orElseGet(() -&gt; ResponseEntity.notFound().build());
-}
-
-SELECT p.Id, SUM(d.Cantidad * d.Precio) AS Total
-FROM Pedidos p
-JOIN DetallePedido d ON d.PedidoId = p.Id
-WHERE p.Fecha &gt;= CURRENT_DATE - INTERVAL '30 days'
-GROUP BY p.Id
-ORDER BY p.Id DESC;
-
-app.MapGet("/clientes/{id:int}/pedidos", async (int id, Db db) =&gt;
-    await db.Pedidos
-        .Where(p =&gt; p.ClienteId == id)
-        .OrderByDescending(p =&gt; p.Fecha)
-        .ToListAsync()
-);
-
-SELECT Id, Nombre, Precio
-FROM Productos
-WHERE Stock &gt; 0
-ORDER BY Nombre
-LIMIT 20;
-
-CREATE INDEX idx_pedidos_cliente_fecha
-ON Pedidos (ClienteId, Fecha DESC);
-
-SELECT Estado, COUNT(*) AS Cantidad
-FROM Pedidos
-GROUP BY Estado
-ORDER BY Cantidad DESC;</pre>
-    </div>
     <div class="contenedor hero__contenido">
       <p class="estado"><span class="estado__punto" aria-hidden="true"></span>Disponible para trabajar</p>
-      <p class="etiqueta hero__kicker">Hola, soy José Zenteno · Pilar, Buenos Aires</p>
-      <h1 class="hero__titulo" id="hero-titulo">Desarrollador backend en <span class="resalte">C#</span>, <span class="resalte">.NET</span> y Java</h1>
+      <p class="hero__kicker">Hola, soy José Zenteno · Pilar, Buenos Aires</p>
+      <h1 class="hero__titulo" id="hero-titulo" data-scramble="hero-portafolio">
+        <span class="sr-only">Desarrollador backend en C#, .NET y Java</span>
+        <span aria-hidden="true" data-scramble-texto>Desarrollador backend en C#, .NET y Java</span>
+      </h1>
       <p class="hero__bajada">Estudio en la UTN FRGP y busco mi primer trabajo como junior. Con mi equipo hicimos ZUNOX 3D, un sistema de pedidos que hoy usa un negocio real.</p>
       <div class="hero__acciones">
         <a class="btn btn--secundario" href="#proyectos">Ver proyectos</a>
         <a class="btn btn--primario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
       </div>
       <div class="contacto-fila">
-        <a class="contacto-fila__mail" href="mailto:zentenojose123456@gmail.com">zentenojose123456@gmail.com</a>
-        <button class="btn btn--secundario btn--chico" type="button" hidden data-copiar-mail="zentenojose123456@gmail.com">Copiar mail</button>
-        <a class="icono-link" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer"><img src="iconos/github_dark.svg" alt="" width="20" height="20"><span class="sr-only">GitHub</span></a>
-        <a class="icono-link" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer"><img src="iconos/linkedin.svg" alt="" width="20" height="20"><span class="sr-only">LinkedIn</span></a>
+        <a class="btn btn--secundario btn--icono" href="mailto:zentenojose123456@gmail.com" aria-label="Enviar mail"><img src="iconos/gmail.svg" alt="" width="20" height="20"></a>
+        <a class="btn btn--secundario btn--icono" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="iconos/github_dark.svg" alt="" width="20" height="20"></a>
+        <a class="btn btn--secundario btn--icono" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><img src="iconos/linkedin.svg" alt="" width="20" height="20"></a>
       </div>
     </div>
   </section>
 
   <section class="actividad" id="actividad" aria-labelledby="actividad-titulo">
     <div class="contenedor">
-      <div>
-        <h2 id="actividad-titulo">Mi actividad en GitHub</h2>
-        <p>Contribuciones que muestra GitHub en mi perfil.</p>
-        <a class="actividad__perfil" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer">Ver mi perfil en GitHub</a>
-      </div>
-      <div class="actividad__mapa" data-mapa-github hidden>
-        <div class="actividad__resumen" id="actividad-resumen">
-          <p><strong data-mapa-total></strong> <span data-mapa-periodo></span></p>
-          <p><strong data-mapa-activos></strong> <span data-mapa-dias></span></p>
-        </div>
-        <div class="actividad__grafico" role="img" aria-label="Mapa de contribuciones" aria-describedby="actividad-resumen actividad-descripcion">
-          <div class="actividad__meses" data-mapa-meses aria-hidden="true"></div>
-          <div class="actividad__grilla" data-mapa-grilla aria-hidden="true"></div>
-          <div class="actividad__leyenda" aria-hidden="true">
-            <span>Menos</span>
-            <span class="actividad__dia" data-nivel="0"></span>
-            <span class="actividad__dia" data-nivel="1"></span>
-            <span class="actividad__dia" data-nivel="2"></span>
-            <span class="actividad__dia" data-nivel="3"></span>
-            <span class="actividad__dia" data-nivel="4"></span>
-            <span>Más</span>
+      <div class="profundidad-marco">
+        <div class="profundidad-entrada">
+          <div class="actividad__panel profundidad-panel" data-profundidad>
+            <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+            <div class="profundidad-capa--fondo">
+              <h2 class="seccion__titulo" id="actividad-titulo">Mi actividad en GitHub</h2>
+              <p>Contribuciones que muestra GitHub en mi perfil.</p>
+              <a class="actividad__perfil" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer">Ver mi perfil en GitHub</a>
+            </div>
+            <div class="actividad__mapa" data-mapa-github hidden>
+              <div class="actividad__resumen profundidad-capa--fondo" id="actividad-resumen">
+                <p><strong data-mapa-total></strong> <span data-mapa-periodo></span></p>
+                <p><strong data-mapa-activos></strong> <span data-mapa-dias></span></p>
+              </div>
+              <div class="actividad__grafico profundidad-capa--frente" role="img" aria-label="Mapa de contribuciones" aria-describedby="actividad-resumen actividad-descripcion">
+                <div class="actividad__meses" data-mapa-meses aria-hidden="true"></div>
+                <div class="actividad__grilla" data-mapa-grilla aria-hidden="true"></div>
+                <div class="actividad__leyenda" aria-hidden="true">
+                  <span>Menos</span>
+                  <span class="actividad__dia" data-nivel="0"></span>
+                  <span class="actividad__dia" data-nivel="1"></span>
+                  <span class="actividad__dia" data-nivel="2"></span>
+                  <span class="actividad__dia" data-nivel="3"></span>
+                  <span class="actividad__dia" data-nivel="4"></span>
+                  <span>Más</span>
+                </div>
+              </div>
+              <p class="actividad__detalle profundidad-capa--fondo" data-mapa-detalle>Pasá el mouse o tocá un día.</p>
+              <p class="sr-only" id="actividad-descripcion">Por semana, de domingo a sábado. Cuanto más intenso el color, más contribuciones.</p>
+            </div>
           </div>
         </div>
-        <p class="actividad__detalle" data-mapa-detalle>Pasá el mouse o tocá un día.</p>
-        <p class="sr-only" id="actividad-descripcion">Por semana, de domingo a sábado. El dorado más claro indica más contribuciones.</p>
       </div>
     </div>
   </section>
 
   <section class="seccion" id="quien" aria-labelledby="quien-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera" data-reveal>
+      <header class="seccion__cabecera">
         <h2 class="seccion__titulo" id="quien-titulo">Quién soy</h2>
       </header>
-      <div class="quien" data-reveal>
-        <figure class="quien__foto"><img src="Imagenes/web/perfil.webp" alt="Foto de José Zenteno" width="480" height="467" loading="lazy"></figure>
+      <div class="quien">
+        <div class="quien__marco profundidad-marco">
+          <div class="profundidad-entrada">
+            <figure class="quien__foto lab-vidrio__tarjeta" data-profundidad>
+              <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+              <img src="Imagenes/web/perfil.webp" alt="Foto de José Zenteno" width="480" height="467" loading="lazy">
+            </figure>
+          </div>
+        </div>
         <div class="quien__texto">
           <p>Me recibí de técnico electromecánico y trabajé como operario de maquinaria industrial. En esa época me compré mi primera compu, me puse a entender cómo funcionaba todo por dentro y me enganché con la programación: armé mi PC y me anoté en la Tecnicatura en Programación de la UTN FRGP.</p>
           <p>Mientras estudiaba trabajé un tiempo en soporte técnico para la Universidad Austral, el Hospital Austral y el IAE, y lo dejé para dedicarme de lleno a esto. Hoy me quedo con el backend: la base de datos, la API y la lógica del negocio.</p>
         </div>
       </div>
-      <ul class="quien__datos" data-reveal>
+      <ul class="quien__datos">
         <li class="quien__dato"><span class="quien__dato-nombre">Estudio</span><span class="quien__dato-valor">UTN FRGP, egreso en 2027</span></li>
         <li class="quien__dato"><span class="quien__dato-nombre">Busco</span><span class="quien__dato-valor">Backend junior o trainee</span></li>
         <li class="quien__dato"><span class="quien__dato-nombre">Modalidad</span><span class="quien__dato-valor">Remoto, híbrido o en Zona Norte</span></li>
       </ul>
-      <blockquote class="statement" data-reveal>
-        <p class="etiqueta">Cómo trabajo</p>
-        <p class="statement__texto">Mi lenguaje fuerte es C# con .NET, y en Java con Spring Boot sigo practicando. Uso la IA para aprender más rápido, pero no doy nada por terminado hasta <strong>entender por qué funciona</strong>.</p>
+      <blockquote class="statement">
+        <div class="statement__contenido">
+          <p class="etiqueta">Cómo trabajo</p>
+          <p class="statement__frase">No doy nada por terminado hasta entender por qué funciona.</p>
+          <p class="statement__texto">Mi fuerte es C# con .NET, y sigo practicando Java con Spring Boot. Uso la IA para aprender más rápido.</p>
+        </div>
+        <div class="statement__visual">
+          <canvas class="statement__orbe" aria-hidden="true"></canvas>
+          <ol class="statement__pasos">
+            <li class="statement__paso is-activo">Entiendo</li>
+            <li class="statement__paso">Divido</li>
+            <li class="statement__paso">Programo</li>
+            <li class="statement__paso">Pruebo</li>
+          </ol>
+        </div>
       </blockquote>
     </div>
   </section>
 
   <section class="seccion seccion--alt" id="stack" aria-labelledby="stack-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera" data-reveal>
+      <header class="seccion__cabecera">
         <h2 class="seccion__titulo" id="stack-titulo">Tecnologías que uso</h2>
       </header>
-      <div class="tec-grupos" data-reveal>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">Lenguajes</h3>
-          <ul class="tec">
-            <li><img src="iconos/csharp.svg" alt="" width="24" height="24" loading="lazy">C#</li>
-            <li><img src="iconos/java.svg" alt="" width="24" height="24" loading="lazy">Java</li>
-            <li><img src="iconos/c-plusplus.svg" alt="" width="24" height="24" loading="lazy">C++</li>
-            <li><span class="tec__sin-icono" aria-hidden="true">SQL</span>SQL</li>
-            <li><img src="iconos/python.svg" alt="" width="24" height="24" loading="lazy">Python <span class="chip chip--practica">en práctica</span></li>
-          </ul></div>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">Backend</h3>
-          <ul class="tec">
-            <li><img src="iconos/dotnet.svg" alt="" width="24" height="24" loading="lazy">.NET y ASP.NET Core</li>
-            <li><img src="iconos/dotnet.svg" alt="" width="24" height="24" loading="lazy">ADO.NET</li>
-            <li><img src="iconos/dotnet.svg" alt="" width="24" height="24" loading="lazy">ASP.NET Web Forms</li>
-            <li><span class="tec__sin-icono" aria-hidden="true">JSP</span>JSP / Servlets</li>
-            <li><img src="iconos/spring.svg" alt="" width="24" height="24" loading="lazy">Spring Boot <span class="chip chip--practica">en práctica</span></li>
-          </ul></div>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">Frontend</h3>
-          <ul class="tec">
-            <li><img src="iconos/html5.svg" alt="" width="24" height="24" loading="lazy">HTML</li>
-            <li><img src="iconos/css_old.svg" alt="" width="24" height="24" loading="lazy">CSS</li>
-            <li><img src="iconos/javascript.svg" alt="" width="24" height="24" loading="lazy">JavaScript</li>
-          </ul></div>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">Bases de datos</h3>
-          <ul class="tec">
-            <li><img src="iconos/sql-server.svg" alt="" width="24" height="24" loading="lazy">SQL Server</li>
-            <li><img src="iconos/postgresql.svg" alt="" width="24" height="24" loading="lazy">PostgreSQL</li>
-            <li><img src="iconos/mysql-icon-dark.svg" alt="" width="24" height="24" loading="lazy">MySQL</li>
-            <li><img src="iconos/sqlite.svg" alt="" width="24" height="24" loading="lazy">SQLite</li>
-            <li><span class="tec__sin-icono" aria-hidden="true">JDB</span>JDBC</li>
-          </ul></div>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">Móvil</h3>
-          <ul class="tec">
-            <li><img src="iconos/android-icon.svg" alt="" width="24" height="24" loading="lazy">Android con Java <span class="chip chip--practica">en práctica</span></li>
-            <li><img src="iconos/android-icon.svg" alt="" width="24" height="24" loading="lazy">Android Studio <span class="chip chip--practica">en práctica</span></li>
-          </ul></div>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">Herramientas y despliegue</h3>
-          <ul class="tec">
-            <li><img src="iconos/git.svg" alt="" width="24" height="24" loading="lazy">Git</li>
-            <li><img src="iconos/github_dark.svg" alt="" width="24" height="24" loading="lazy">GitHub</li>
-            <li><img src="iconos/visual-studio.svg" alt="" width="24" height="24" loading="lazy">Visual Studio</li>
-            <li><img src="iconos/vscode.svg" alt="" width="24" height="24" loading="lazy">VS Code</li>
-            <li><img src="iconos/eclipse.svg" alt="" width="24" height="24" loading="lazy">Eclipse</li>
-            <li><img src="iconos/postman.svg" alt="" width="24" height="24" loading="lazy">Postman</li>
-            <li><img src="iconos/swagger.svg" alt="" width="24" height="24" loading="lazy">Swagger / OpenAPI</li>
-            <li><img src="iconos/docker.svg" alt="" width="24" height="24" loading="lazy">Docker</li>
-            <li><span class="tec__sin-icono" aria-hidden="true">Mv</span>Maven</li>
-            <li><img src="iconos/cloudflare.svg" alt="" width="24" height="24" loading="lazy">Cloudflare</li>
-          </ul></div>
-        <div class="tec-grupo"><h3 class="tec-grupo__titulo">IA para programar</h3>
-          <ul class="tec">
-            <li><img src="iconos/claude-ai-icon.svg" alt="" width="24" height="24" loading="lazy">Claude</li>
-            <li><img src="iconos/antigravity.svg" alt="" width="24" height="24" loading="lazy">Antigravity</li>
-          </ul></div>
-      </div>
-      <div class="aprendiendo" data-reveal>
-        <h3 class="aprendiendo__titulo">Actualmente aprendiendo</h3>
-        <ul class="chips">
-          <li class="chip chip--practica">Spring Boot a fondo</li>
-          <li class="chip chip--practica">Android con Java y SQLite</li>
-        </ul>
+      <div class="lab-vidrio__escenario lab-vidrio__escenario--tecnologias" data-vidrio-escenario data-vidrio="campo">
+        <canvas class="lab-vidrio__canvas" aria-hidden="true"></canvas>
+        <div class="lab-vidrio__tecnologias profundidad-entrada">
+          <div class="lab-vidrio__grupo">
+            <h3 id="vidrio-backend">Backend</h3>
+            <ul aria-labelledby="vidrio-backend" role="list">
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/c-plusplus.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">C++</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/csharp.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">C#</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img class="lab-vidrio__icono--base-clara" src="iconos/java.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Java</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/python.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Python</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/dotnet.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">.NET</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/spring.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Spring Boot</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M18 5v9m12-9v9M13 14h22v6a11 11 0 0 1-22 0z"/><path class="lab-vidrio__trazo-claro" d="M24 31v4"/><text x="24" y="45">JDBC</text></svg>
+                  <span class="lab-vidrio__nombre">JDBC</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="m16 8-8 8 8 8m16-16 8 8-8 8"/><path class="lab-vidrio__trazo-claro" d="m28 5-8 22"/><text x="24" y="42">JSP</text></svg>
+                  <span class="lab-vidrio__nombre">JSP/Servlets</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="lab-vidrio__grupo">
+            <h3 id="vidrio-frontend">Frontend</h3>
+            <ul aria-labelledby="vidrio-frontend" role="list">
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/javascript.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">JavaScript</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/html5.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">HTML5</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/css_old.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">CSS</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="lab-vidrio__grupo">
+            <h3 id="vidrio-datos">Base de datos</h3>
+            <ul aria-labelledby="vidrio-datos" role="list">
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><ellipse cx="24" cy="10" rx="16" ry="5"/><path d="M8 10v27c0 7 32 7 32 0V10M8 33c0 7 32 7 32 0"/><text x="24" y="29">SQL</text></svg>
+                  <span class="lab-vidrio__nombre">SQL</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/sql-server.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">SQL Server</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/mysql-icon-dark.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">MySQL</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/postgresql.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">PostgreSQL</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img class="lab-vidrio__icono--base-clara" src="iconos/sqlite.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">SQLite</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="lab-vidrio__grupo">
+            <h3 id="vidrio-herramientas">Herramientas y despliegue</h3>
+            <ul aria-labelledby="vidrio-herramientas" role="list">
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/maven.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Maven</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/docker.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Docker</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/git.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Git</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/github_dark.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">GitHub</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/postman.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Postman</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/swagger.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Swagger</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/cloudflare.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Cloudflare</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/visual-studio.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Visual Studio</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/vscode.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">VS Code</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/intellijidea.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">IntelliJ IDEA</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/antigravity.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Antigravity</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/eclipse.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Eclipse</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/android-icon.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Android</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+          <div class="lab-vidrio__grupo">
+            <h3 id="vidrio-ia">IA</h3>
+            <ul aria-labelledby="vidrio-ia" role="list">
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/claude-code.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Claude Code</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/codex_dark.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Codex</span>
+                </div>
+              </li>
+              <li>
+                <div class="lab-vidrio__ficha">
+                  <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+                  <img src="iconos/gemini.svg" alt="" width="48" height="48">
+                  <span class="lab-vidrio__nombre">Gemini</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="seccion" id="proyectos" aria-labelledby="proyectos-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera" data-reveal>
+      <header class="seccion__cabecera">
         <h2 class="seccion__titulo" id="proyectos-titulo">Proyectos</h2>
       </header>
+      <p class="libro-intro">Desplazate o usá las flechas para pasar las hojas.</p>
+      <p class="lab-carpeta__intro-escritorio">Desplazate para pasar las hojas, del proyecto más viejo al más nuevo.</p>
+      <div class="lab-carpeta">
+        <template class="lab-carpeta__molde-pestana">
+          <svg class="lab-carpeta__contorno" aria-hidden="true" focusable="false">
+            <path/>
+            <path class="lab-carpeta__acento-pestana"/>
+          </svg>
+          <span class="lab-carpeta__pestana" aria-hidden="true"></span>
+        </template>
+        <div class="lab-carpeta__escena">
+          <p class="lab-carpeta__indicador" aria-live="polite" aria-atomic="true"></p>
+          <div class="lab-carpeta__conjunto">
+            <div class="lab-carpeta__pila">
+              <div class="lab-carpeta__trasera" aria-hidden="true"></div>
+              <div class="carpeta-portada" aria-hidden="true">
+                <p class="carpeta-portada__titulo">Proyectos</p>
+                <p class="carpeta-portada__texto">Scrolleá hacia abajo para ver los proyectos</p>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+              </div>
+              <div class="lab-carpeta__hojas">
+                <article class="lab-carpeta__hoja" aria-labelledby="carpeta-transporte">
+                  <img src="Imagenes/web/gestion-transporte.webp" alt="Menú de consola del sistema de gestión de transporte" width="800" height="353" loading="eager">
+                  <div class="lab-carpeta__texto">
+                    <time datetime="2025-11">11/2025</time>
+                    <h3 id="carpeta-transporte">Gestión de Transporte</h3>
+                    <p class="lab-carpeta__solo-movil">Sistema de consola en C++ con archivos binarios para administrar micros, choferes y viajes.</p>
+                    <p class="lab-carpeta__solo-escritorio">Hice este sistema de consola para Programación II en la UTN. Permite administrar micros, choferes y destinos, y programar cada viaje con un chofer y una unidad asignados. En la venta de pasajes se puede elegir la butaca y el sistema calcula el precio según la distancia y el tipo de asiento. Usé archivos binarios para guardar los datos y generar reportes de viajes y recaudación.</p>
+                    <p class="lab-carpeta__tecnologias"><span>C++</span> <span>Archivos binarios</span></p>
+                  </div>
+                  <div class="lab-proyecto__links">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/SISTEMA-DE-GESTION-TRANSPORTE" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Gestión de Transporte">Ver código</a>
+                  </div>
+                </article>
+                <article class="lab-carpeta__hoja" aria-labelledby="carpeta-clinica">
+                  <img src="Imagenes/web/gestion-clinica.webp" alt="Pantalla del sistema de gestión clínica" width="800" height="391" loading="eager">
+                  <div class="lab-carpeta__texto">
+                    <time datetime="2026-06">06/2026</time>
+                    <h3 id="carpeta-clinica">Gestión Clínica</h3>
+                    <p class="lab-carpeta__solo-movil">Turnos médicos con roles de administrador y médico, hecho en equipo de dos.</p>
+                    <p class="lab-carpeta__solo-escritorio">Hicimos este sistema web entre dos para registrar pacientes y organizar turnos médicos. Desde la administración se pueden asignar y cancelar turnos según la disponibilidad de cada profesional. Cada médico consulta su propia agenda y ve el estado de los turnos que tiene asignados. Separamos la interfaz, las reglas de negocio y el acceso a datos con ADO.NET y SQL Server.</p>
+                    <p class="lab-carpeta__tecnologias"><span>C#</span> <span>ASP.NET Web Forms</span> <span>SQL Server</span></p>
+                  </div>
+                  <div class="lab-proyecto__links">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/PROYECTO-CLINICA" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Gestión Clínica">Ver código</a>
+                  </div>
+                </article>
+                <article class="lab-carpeta__hoja" aria-labelledby="carpeta-tienda">
+                  <img src="Imagenes/web/tienda-tecnologica.webp" alt="Catálogo de la Tienda Tecnológica" width="800" height="467" loading="eager">
+                  <div class="lab-carpeta__texto">
+                    <p class="lab-carpeta__fecha lab-carpeta__solo-movil"><time datetime="2026-08">08</time>–<time datetime="2026-09">09/2026</time></p>
+                    <time class="lab-carpeta__solo-escritorio" datetime="2026-08">08/2026</time>
+                    <h3 id="carpeta-tienda">Tienda Tecnológica</h3>
+                    <p class="lab-carpeta__solo-movil">Hice dos versiones de la misma tienda para comparar los stacks.</p>
+                    <p class="lab-carpeta__solo-escritorio">Hice esta tienda como proyecto personal para seguir practicando C# y armar una API REST en capas con ASP.NET Core. El catálogo permite buscar por texto, filtrar por categoría y ajustar las cantidades en el carrito. La API valida el stock antes de registrar la compra y un trigger de SQL Server descuenta las unidades. También agregué un historial para ver el detalle y cancelar compras.</p>
+                    <p class="lab-carpeta__tecnologias"><span>C#</span> <span>ASP.NET Core</span> <span>SQL Server</span> <span class="lab-carpeta__solo-movil">Java</span> <span class="lab-carpeta__solo-movil">Spring Boot</span> <span class="lab-carpeta__solo-movil">MySQL</span></p>
+                  </div>
+                  <div class="lab-proyecto__links">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/Tienda_Tecnologica" target="_blank" rel="noopener noreferrer" aria-describedby="carpeta-tienda"><span class="lab-carpeta__solo-movil">Ver código .NET</span><span class="lab-carpeta__solo-escritorio">Ver código</span></a>
+                    <a class="btn btn--secundario lab-carpeta__solo-movil" href="https://github.com/JoseZenteno269/Tienda_Tecnologica_2.0" target="_blank" rel="noopener noreferrer" aria-describedby="carpeta-tienda">Ver código Spring Boot</a>
+                  </div>
+                </article>
+                <article class="lab-carpeta__hoja lab-carpeta__solo-escritorio" aria-labelledby="carpeta-tienda-2">
+                  <img src="Imagenes/web/tienda-tecnologica.webp" alt="Captura de referencia del catálogo de Tienda Tecnológica" width="800" height="467" loading="eager">
+                  <div class="lab-carpeta__texto">
+                    <time datetime="2026-09">09/2026</time>
+                    <h3 id="carpeta-tienda-2">Tienda Tecnológica 2.0</h3>
+                    <p>Rehice la tienda desde cero para afianzar las bases de Java y practicar Spring Boot. Mantuve la API en capas y usé JDBC para conectarla con MySQL. Además del catálogo y el carrito, agregué pantallas para dar de alta, editar y desactivar productos. En el historial se puede cancelar una compra y MySQL devuelve las unidades al stock mediante un trigger.</p>
+                    <p class="lab-carpeta__tecnologias"><span>Java</span> <span>Spring Boot</span> <span>MySQL</span></p>
+                  </div>
+                  <div class="lab-proyecto__links">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/Tienda_Tecnologica_2.0" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Tienda Tecnológica 2.0 en Java y Spring Boot">Ver código</a>
+                  </div>
+                </article>
+                <article class="lab-carpeta__hoja" aria-labelledby="carpeta-zunox">
+                  <img src="Imagenes/web/zunox-inicio.webp" alt="Página de inicio de ZUNOX 3D, con una impresora 3D animada y el botón para ver el catálogo" width="1400" height="871" loading="eager">
+                  <div class="lab-carpeta__texto">
+                    <div class="zunox__fecha-estado">
+                      <p class="lab-carpeta__fecha"><time datetime="2026">2026</time> – hoy</p>
+                      <span class="estado estado--chico"><span class="estado__punto" aria-hidden="true"></span>En producción</span>
+                    </div>
+                    <h3 id="carpeta-zunox">ZUNOX 3D</h3>
+                    <p class="lab-carpeta__solo-movil">El sistema de un negocio de impresión 3D, en uso. Lo hicimos entre tres, como <a href="https://github.com/TechIntoBios" target="_blank" rel="noopener noreferrer">TechIntoBios</a>.</p>
+                    <p class="lab-carpeta__solo-escritorio">Lo hicimos entre tres, como <a href="https://github.com/TechIntoBios" target="_blank" rel="noopener noreferrer">TechIntoBios</a>, para un negocio de impresión 3D que hoy lo usa para cargar pedidos y mantener su catálogo. Si hacés un pedido, podés consultar el estado, el detalle y el total desde un link propio. Guardamos el cliente, el pedido y su detalle en una sola transacción. Cuando el negocio cambia el estado, el sistema le avisa al cliente por mail.</p>
+                    <p class="lab-carpeta__tecnologias"><span>C#</span> <span>.NET 10</span> <span>ADO.NET</span> <span>PostgreSQL</span> <span>JWT</span> <span>Docker</span></p>
+                    <div class="zunox__tecnica" id="diagrama-sistema">
+                      <h4 class="zunox__tecnica-titulo">Cómo se conecta el sistema</h4>
+                      <figure class="arquitectura">
+                        <figcaption class="sr-only">El panel en el navegador llama a la API .NET 10. La API guarda el pedido en PostgreSQL sobre Supabase y después intenta mandar el mail.</figcaption>
+                        <div class="arquitectura__flujo" aria-hidden="true">
+                          <span class="arquitectura__nodo">Panel en el navegador</span>
+                          <span class="arquitectura__nodo arquitectura__api">API .NET 10</span>
+                          <div class="arquitectura__salidas">
+                            <span class="arquitectura__nodo">PostgreSQL (Supabase)</span>
+                            <span class="arquitectura__nodo">Mail al cliente</span>
+                          </div>
+                        </div>
+                      </figure>
+                    </div>
+                  </div>
+                  <div class="lab-proyecto__links">
+                    <a class="btn btn--secundario" href="https://zunox3d.com.ar" target="_blank" rel="noopener noreferrer">Ver el sitio</a>
+                    <a class="btn btn--secundario" href="https://github.com/TechIntoBios/Gestion-3D" target="_blank" rel="noopener noreferrer" aria-label="Ver código de ZUNOX 3D">Ver código</a>
+                  </div>
+                </article>
+              </div>
+              <div class="lab-carpeta__tapa"></div>
+            </div>
+            <div class="lab-carpeta__cierre">
+              <h3>Hagamos realidad tu idea.</h3>
+              <a class="btn btn--primario" href="#contacto">
+                Contame tu idea
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="libro-recorrido libro-portafolio" data-libro data-libro-portafolio>
+      <div class="libro-fijo">
+        <div class="libro-visor">
+          <button class="libro-flecha libro-flecha--anterior" type="button" data-libro-anterior aria-label="Proyecto anterior" aria-disabled="true">&lt;</button>
+          <div class="libro-escena" data-libro-escena role="region" aria-label="Libro de proyectos" tabindex="0">
+            <div class="libro-canto" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="libro-sombra" aria-hidden="true"></div>
+            <div class="libro-pagina libro-pagina--tapa libro-pagina--activa" data-libro-pagina data-libro-etiqueta="Tapa">
+              <div class="libro-cara libro-cubierta">
+                <h3>Proyectos</h3>
+                <p>Deslizá para ver los proyectos</p>
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+              </div>
+            </div>
 
-      <article class="zunox" id="zunox" data-reveal>
-        <div class="zunox__cabecera">
-          <h3 class="zunox__titulo">ZUNOX 3D, el sistema de un negocio de impresión 3D</h3>
-          <p class="zunox__rol"><span class="badge badge--produccion"><span class="badge__punto" aria-hidden="true"></span>En producción</span> Lo hicimos entre tres, como <a href="https://github.com/TechIntoBios" target="_blank" rel="noopener noreferrer">TechIntoBios</a>. Los tres trabajamos en todo.</p>
-        </div>
-        <ul class="zunox__filas">
-          <li class="zunox__fila"><span class="zunox__fila-nombre">Para el dueño</span><p>Carga clientes y pedidos, maneja el catálogo y cambia el estado de cada pedido.</p></li>
-          <li class="zunox__fila"><span class="zunox__fila-nombre">Para el cliente</span><p>Mira el catálogo, consulta por WhatsApp y sigue su pedido con un link propio.</p></li>
-        </ul>
-        <ul class="chips">
-          <li class="chip">C#</li><li class="chip">.NET 10</li><li class="chip">ADO.NET</li><li class="chip">PostgreSQL</li><li class="chip">JWT</li><li class="chip">Docker</li>
-        </ul>
-        <div class="zunox__acciones">
-          <a class="btn btn--secundario" href="https://zunox3d.com.ar" target="_blank" rel="noopener noreferrer">Ver el sitio</a>
-          <a class="btn btn--secundario" href="https://github.com/TechIntoBios/Gestion-3D" target="_blank" rel="noopener noreferrer">Ver código</a>
-        </div>
-        <section class="pedido" aria-labelledby="pedido-titulo">
-          <h4 id="pedido-titulo">Qué pasa cuando se carga un pedido</h4>
-          <div class="pedido__controles" data-pedido-controles role="group" aria-label="Resultado del pedido" hidden>
-            <button class="btn btn--secundario" type="button" data-pedido="exito" aria-pressed="true">Todo bien</button>
-            <button class="btn btn--secundario" type="button" data-pedido="falla" aria-pressed="false">Falla un producto</button>
-          </div>
-          <ol class="pedido__pasos" role="list">
-            <li class="pedido__paso">
-              <span class="pedido__numero" aria-hidden="true">1</span>
-              <div class="pedido__cuerpo">
-                <h5>Panel</h5>
-                <p>El panel manda <code>POST<br><span class="pedido__ruta-inicio">/api/</span><wbr>Compras/<wbr>guardar</code>.</p>
+            <article class="libro-pagina" data-libro-pagina aria-labelledby="libro-transporte" inert>
+              <div class="libro-cara">
+                <picture class="libro-imagen">
+                  <source media="(max-width: 1023px)" srcset="Imagenes/web/gestion-transporte.webp">
+                  <img src="Imagenes/web/gestion-transporte.webp" alt="Menú de consola del sistema de gestión de transporte" width="800" height="353" decoding="async" draggable="false">
+                </picture>
+                <div class="libro-ficha">
+                  <div class="libro-fecha"><time datetime="2025-11">11/2025</time></div>
+                  <h3 id="libro-transporte">Gestión de Transporte</h3>
+                  <p>Sistema de consola en C++ con archivos binarios para administrar micros, choferes y viajes.</p>
+                  <ul class="libro-tags"><li>C++</li><li>Archivos binarios</li></ul>
+                  <div class="libro-acciones">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/SISTEMA-DE-GESTION-TRANSPORTE" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Gestión de Transporte">Ver código</a>
+                  </div>
+                </div>
               </div>
-            </li>
-            <li class="pedido__paso">
-              <span class="pedido__numero" aria-hidden="true">2</span>
-              <div class="pedido__cuerpo">
-                <h5>Sesión</h5>
-                <p>La API verifica la sesión con un JWT en una cookie HttpOnly.</p>
-              </div>
-            </li>
-            <li class="pedido__paso">
-              <span class="pedido__numero" aria-hidden="true">3</span>
-              <div class="pedido__cuerpo">
-                <h5>Validación</h5>
-                <p>Valida cliente, productos, cantidades y precios.</p>
-              </div>
-            </li>
-            <li class="pedido__paso">
-              <span class="pedido__numero" aria-hidden="true">4</span>
-              <div class="pedido__cuerpo">
-                <h5>Transacción</h5>
-                <p>Guarda cliente, pedido y detalle <strong>en una sola transacción</strong> de PostgreSQL.</p>
-                <strong class="pedido__aviso" hidden>Se deshace todo</strong>
-              </div>
-            </li>
-            <li class="pedido__paso">
-              <span class="pedido__numero" aria-hidden="true">5</span>
-              <div class="pedido__cuerpo">
-                <h5>Mail</h5>
-                <p>Recién después de guardar, intenta mandar el mail.</p>
-                <strong class="pedido__aviso" hidden>No se ejecuta</strong>
-              </div>
-            </li>
-          </ol>
-          <p class="pedido__estado" data-pedido-estado role="status">El pedido queda guardado y el sistema intenta mandar el mail.</p>
-          <a class="btn btn--secundario" href="https://github.com/TechIntoBios/Gestion-3D/blob/HEAD/backend/Negocio/NegocioCompras.cs" target="_blank" rel="noopener noreferrer">Ver este código</a>
-        </section>
-        <div class="zunox__capturas">
-          <figure class="zunox__captura">
-            <img src="Imagenes/web/zunox-inicio.webp" alt="Página de inicio de ZUNOX 3D, con una impresora 3D animada y el botón para ver el catálogo" width="1400" height="871" loading="lazy">
-          </figure>
-          <figure class="zunox__captura">
-            <img src="Imagenes/web/zunox-panel-pedido.webp" alt="Panel de ZUNOX 3D para cargar un pedido: datos del cliente a la izquierda y productos con subtotal a la derecha" width="1200" height="645" loading="lazy">
-          </figure>
-        </div>
-        <div class="zunox__tarjetas">
-          <article class="mini">
-            <img class="mini__img" src="Imagenes/web/zunox-seguimiento-cliente.webp" alt="Página de seguimiento que ve el cliente, con el estado y el detalle del pedido" width="1000" height="430" loading="lazy">
-            <h4 class="mini__titulo">Seguimiento del pedido</h4>
-            <p class="mini__texto">Cada pedido tiene un link único con el estado, el detalle y el total.</p>
-          </article>
-          <article class="mini">
-            <img class="mini__img" src="Imagenes/web/zunox-mail.webp" alt="Mail que recibe el cliente cuando cambia el estado de su pedido" width="1000" height="531" loading="lazy">
-            <h4 class="mini__titulo">Aviso por mail</h4>
-            <p class="mini__texto">Cuando el negocio cambia el estado, el cliente recibe un mail automático.</p>
-          </article>
-          <article class="mini">
-            <img class="mini__img" src="Imagenes/web/zunox-seguimiento-admin.webp" alt="Panel de seguimiento del negocio con la lista de pedidos de un cliente" width="1200" height="614" loading="lazy">
-            <h4 class="mini__titulo">Panel de seguimiento</h4>
-            <p class="mini__texto">El negocio encuentra los pedidos de un cliente, deja una observación y edita sus datos.</p>
-          </article>
-        </div>
-      </article>
+            </article>
 
-      <div class="practica" data-reveal>
-        <div class="practica__cabecera">
-          <div>
-            <h3 class="practica__titulo">Proyectos de práctica</h3>
-            <p class="practica__bajada">De la facultad y de práctica. Cada uno con su código.</p>
+            <article class="libro-pagina" data-libro-pagina aria-labelledby="libro-clinica" inert>
+              <div class="libro-cara">
+                <picture class="libro-imagen">
+                  <source media="(max-width: 1023px)" srcset="Imagenes/web/gestion-clinica.webp">
+                  <img src="Imagenes/web/gestion-clinica.webp" alt="Pantalla del sistema de gestión clínica" width="800" height="391" decoding="async" draggable="false">
+                </picture>
+                <div class="libro-ficha">
+                  <div class="libro-fecha"><time datetime="2026-06">06/2026</time></div>
+                  <h3 id="libro-clinica">Gestión Clínica</h3>
+                  <p>Turnos médicos con roles de administrador y médico, hecho en equipo de dos.</p>
+                  <ul class="libro-tags"><li>C#</li><li>ASP.NET Web Forms</li><li>SQL Server</li></ul>
+                  <div class="libro-acciones">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/PROYECTO-CLINICA" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Gestión Clínica">Ver código</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="libro-pagina" data-libro-pagina aria-labelledby="libro-tienda" inert>
+              <div class="libro-cara">
+                <picture class="libro-imagen">
+                  <source media="(max-width: 1023px)" srcset="Imagenes/web/tienda-tecnologica.webp">
+                  <img src="Imagenes/web/tienda-tecnologica.webp" alt="Catálogo de la Tienda Tecnológica" width="800" height="467" decoding="async" draggable="false">
+                </picture>
+                <div class="libro-ficha">
+                  <div class="libro-fecha"><span><time datetime="2026-08">08</time>–<time datetime="2026-09">09/2026</time></span></div>
+                  <h3 id="libro-tienda">Tienda Tecnológica</h3>
+                  <p>Hice dos versiones de la misma tienda para comparar los stacks.</p>
+                  <ul class="libro-tags"><li>C#</li><li>ASP.NET Core</li><li>SQL Server</li><li>Java</li><li>Spring Boot</li><li>MySQL</li></ul>
+                  <div class="libro-acciones">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/Tienda_Tecnologica" target="_blank" rel="noopener noreferrer" aria-describedby="libro-tienda">Ver código</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="libro-pagina" data-libro-pagina aria-labelledby="libro-tienda-2" inert>
+              <div class="libro-cara">
+                <picture class="libro-imagen">
+                  <source media="(max-width: 1023px)" srcset="Imagenes/web/tienda-tecnologica.webp">
+                  <img src="Imagenes/web/tienda-tecnologica.webp" alt="Captura de referencia del catálogo de Tienda Tecnológica" width="800" height="467" decoding="async" draggable="false">
+                </picture>
+                <div class="libro-ficha">
+                  <div class="libro-fecha"><time datetime="2026-09">09/2026</time></div>
+                  <h3 id="libro-tienda-2">Tienda Tecnológica 2.0</h3>
+                  <p>Rehice la tienda desde cero para afianzar las bases de Java y practicar Spring Boot. Mantuve la API en capas y usé JDBC para conectarla con MySQL. Además del catálogo y el carrito, agregué pantallas para dar de alta, editar y desactivar productos. En el historial se puede cancelar una compra y MySQL devuelve las unidades al stock mediante un trigger.</p>
+                  <ul class="libro-tags"><li>Java</li><li>Spring Boot</li><li>MySQL</li></ul>
+                  <div class="libro-acciones">
+                    <a class="btn btn--secundario" href="https://github.com/JoseZenteno269/Tienda_Tecnologica_2.0" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Tienda Tecnológica 2.0 en Java y Spring Boot">Ver código</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="libro-pagina" data-libro-pagina aria-labelledby="libro-zunox" inert>
+              <div class="libro-cara">
+                <picture class="libro-imagen">
+                  <source media="(max-width: 1023px)" srcset="Imagenes/web/zunox-inicio.webp">
+                  <img src="Imagenes/web/zunox-inicio.webp" alt="Página de inicio de ZUNOX 3D, con una impresora 3D animada y el botón para ver el catálogo" width="1400" height="871" decoding="async" draggable="false">
+                </picture>
+                <div class="libro-ficha">
+                  <div class="libro-fecha"><span><time datetime="2026">2026</time> – hoy</span> <span class="estado estado--chico"><span class="estado__punto" aria-hidden="true"></span>En producción</span></div>
+                  <h3 id="libro-zunox">ZUNOX 3D</h3>
+                  <p>El sistema de un negocio de impresión 3D, en uso. Lo hicimos entre tres, como <a href="https://github.com/TechIntoBios" target="_blank" rel="noopener noreferrer">TechIntoBios</a>.</p>
+                  <ul class="libro-tags"><li>C#</li><li>.NET 10</li><li>ADO.NET</li><li>PostgreSQL</li><li>JWT</li><li>Docker</li></ul>
+                  <figure class="libro-diagrama">
+                    <figcaption>Cómo se conecta el sistema<span class="sr-only">. El panel en el navegador llama a la API .NET 10. La API guarda el pedido en PostgreSQL sobre Supabase y después intenta mandar el mail.</span></figcaption>
+                    <div class="libro-diagrama-flujo" aria-hidden="true">
+                      <span>Panel en el navegador</span>
+                      <span class="libro-diagrama-api">API .NET 10</span>
+                      <div class="libro-diagrama-salidas"><span>PostgreSQL (Supabase)</span><span>Mail al cliente</span></div>
+                    </div>
+                  </figure>
+                  <div class="libro-acciones">
+                    <a class="btn btn--secundario" href="https://zunox3d.com.ar" target="_blank" rel="noopener noreferrer">Ver el sitio</a>
+                    <a class="btn btn--secundario" href="https://github.com/TechIntoBios/Gestion-3D" target="_blank" rel="noopener noreferrer" aria-label="Ver código de ZUNOX 3D">Ver código</a>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <div class="libro-pagina libro-pagina--contratapa" data-libro-pagina data-libro-etiqueta="Contratapa" inert>
+              <div class="libro-cara libro-cubierta">
+                <h3>Hagamos realidad tu idea.</h3>
+                <a class="btn btn--primario" href="#contacto">Contame tu idea</a>
+              </div>
+            </div>
           </div>
-          <div class="carrusel-botones" data-proy-controles hidden>
-            <button class="carrusel-btn" type="button" data-proy-prev aria-label="Proyecto anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <button class="carrusel-btn" type="button" data-proy-next aria-label="Proyecto siguiente"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
-          </div>
+          <button class="libro-flecha libro-flecha--siguiente" type="button" data-libro-siguiente aria-label="Proyecto siguiente" aria-disabled="false">&gt;</button>
+          <span class="libro-indicador sr-only" data-libro-indicador aria-live="polite" aria-atomic="true">Tapa</span>
         </div>
-        <ul class="practica__pista" data-proy-pista tabindex="0" aria-label="Proyectos de práctica, deslizá para ver más">
-          <li>
-            <article class="proyecto">
-              <figure class="proyecto__media"><img class="proyecto__img" src="Imagenes/web/tienda-tecnologica.webp" alt="Catálogo de la Tienda Tecnológica" width="800" height="467" loading="lazy"></figure>
-              <div class="proyecto__cuerpo">
-                <h4 class="proyecto__titulo">Tienda Tecnológica</h4>
-                <p class="proyecto__texto">Dos implementaciones de la misma tienda. Una usa C# con ASP.NET Core, SQL Server y un trigger de stock. La otra usa Java con Spring Boot y MySQL.</p>
-                <ul class="chips"><li class="chip">C#</li><li class="chip">ASP.NET Core</li><li class="chip">SQL Server</li><li class="chip">Spring Boot</li><li class="chip">MySQL</li></ul>
-                <div class="proyecto__links">
-                  <a class="btn btn--secundario btn--chico" href="https://github.com/JoseZenteno269/Tienda_Tecnologica" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Tienda Tecnológica en .NET">Código .NET ↗</a>
-                  <a class="btn btn--secundario btn--chico" href="https://github.com/JoseZenteno269/Tienda_Tecnologica_2.0" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Tienda Tecnológica 2.0 en Spring Boot">Código Spring Boot ↗</a>
-                </div>
-              </div>
-            </article>
-          </li>
-          <li>
-            <article class="proyecto">
-              <figure class="proyecto__media"><img class="proyecto__img" src="Imagenes/web/gestion-clinica.webp" alt="Pantalla del sistema de gestión clínica" width="800" height="391" loading="lazy"></figure>
-              <div class="proyecto__cuerpo">
-                <h4 class="proyecto__titulo">Gestión Clínica</h4>
-                <p class="proyecto__texto">Turnos médicos con roles, hecho en equipo de dos.</p>
-                <ul class="chips"><li class="chip">C#</li><li class="chip">Web Forms</li><li class="chip">SQL Server</li></ul>
-                <div class="proyecto__links">
-                  <a class="btn btn--secundario btn--chico" href="https://github.com/JoseZenteno269/PROYECTO-CLINICA" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Gestión Clínica">Ver código ↗</a>
-                </div>
-              </div>
-            </article>
-          </li>
-          <li>
-            <article class="proyecto">
-              <figure class="proyecto__media"><img class="proyecto__img" src="Imagenes/web/gestion-transporte.webp" alt="Menú de consola del sistema de gestión de transporte" width="800" height="353" loading="lazy"></figure>
-              <div class="proyecto__cuerpo">
-                <h4 class="proyecto__titulo">Gestión de Transporte</h4>
-                <p class="proyecto__texto">Consola en C++ con archivos binarios para una empresa de micros.</p>
-                <ul class="chips"><li class="chip">C++</li><li class="chip">Archivos binarios</li></ul>
-                <div class="proyecto__links">
-                  <a class="btn btn--secundario btn--chico" href="https://github.com/JoseZenteno269/SISTEMA-DE-GESTION-TRANSPORTE" target="_blank" rel="noopener noreferrer" aria-label="Ver código de Gestión de Transporte">Ver código ↗</a>
-                </div>
-              </div>
-            </article>
-          </li>
-        </ul>
-        <p class="practica__todos"><a class="link-sub" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer">Todos mis repositorios en GitHub ↗</a></p>
       </div>
     </div>
   </section>
 
   <section class="seccion seccion--alt" id="recorrido" aria-labelledby="recorrido-titulo">
     <div class="contenedor">
-      <header class="seccion__cabecera" data-reveal>
+      <header class="seccion__cabecera">
         <h2 class="seccion__titulo" id="recorrido-titulo">Recorrido</h2>
       </header>
-      <div class="recorrido" data-reveal>
-        <div class="recorrido__col">
-          <h3 class="recorrido__titulo">Experiencia</h3>
-          <ol class="linea">
-            <li class="linea__item">
-              <p class="linea__fecha">2026 – hoy</p>
-              <h4 class="linea__titulo">ZUNOX 3D · TechIntoBios</h4>
-              <p class="linea__texto">Sistema de pedidos en producción, en equipo de tres.</p>
-            </li>
-            <li class="linea__item">
-              <p class="linea__fecha">12/2025 – 03/2026</p>
-              <h4 class="linea__titulo">Help Desk / Soporte técnico · Novatium (Pilar)</h4>
-              <p class="linea__texto">Soporte remoto y telefónico a personal de la Universidad Austral, el Hospital Austral y el IAE. Incidentes de hardware, software y conectividad; configuración de equipos e instalación de aplicaciones.</p>
-            </li>
-            <li class="linea__item">
-              <p class="linea__fecha">02/2023 – 01/2025</p>
-              <h4 class="linea__titulo">Operario de inyección · ROWA S.A. (Escobar)</h4>
-              <p class="linea__texto">Máquinas de inyección de plástico y control de calidad de piezas.</p>
-            </li>
-          </ol>
-        </div>
+      <div class="recorrido">
         <div class="recorrido__col">
           <h3 class="recorrido__titulo">Formación</h3>
           <ol class="linea">
@@ -479,13 +706,15 @@ ORDER BY Cantidad DESC;</pre>
               <h4 class="linea__titulo">Técnico Electromecánico · EEST N°1 Hipólito Bouchard</h4>
             </li>
           </ol>
-          <h3 class="recorrido__titulo recorrido__titulo--sub">Cursos</h3>
+        </div>
+        <div class="recorrido__col">
+          <h3 class="recorrido__titulo">Cursos</h3>
           <ul class="cursos">
-            <li class="curso"><span class="curso__nombre">Desarrollo de APIs en Java con Spring Boot</span><span class="curso__meta">TodoCode · 2026</span></li>
-            <li class="curso"><span class="curso__nombre">Aprende SQL</span><span class="curso__meta">midudev</span><a class="link-sub" href="https://certificados.midudev.com/197b56ed-3218-4949-a4aa-ea53bae66f38.pdf" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Aprende SQL">Ver certificado ↗</a></li>
-            <li class="curso"><span class="curso__nombre">Git y GitHub</span><span class="curso__meta">TodoCode</span><a class="link-sub" href="https://todocodeacademy.com/certificate/git-y-github-y5j/" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Git y GitHub">Ver certificado ↗</a></li>
-            <li class="curso"><span class="curso__nombre">Desarrollo con IA</span><span class="curso__meta">BIG school</span><a class="link-sub" href="Imagenes/Certificado%20-%20Desarrollo%20con%20IA.png" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Desarrollo con IA">Ver certificado ↗</a></li>
-            <li class="curso"><span class="curso__nombre">Python (Introducción, Para desarrolladores I y II)</span><span class="curso__meta">DataCamp</span><a class="link-sub" href="https://www.datacamp.com/statement-of-accomplishment/course/c87ba580e17914a9cec417075e1f404789fe5d83?raw=1" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Python en DataCamp">Ver certificado ↗</a></li>
+            <li class="curso"><span class="curso__nombre">Desarrollo de APIs en Java con Spring Boot</span><span class="curso__meta">TodoCode</span></li>
+            <li class="curso"><span class="curso__nombre">Aprende SQL</span><span class="curso__meta">midudev</span><a class="link-sub" href="https://certificados.midudev.com/197b56ed-3218-4949-a4aa-ea53bae66f38.pdf" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Aprende SQL">Ver certificado</a></li>
+            <li class="curso"><span class="curso__nombre">Git y GitHub</span><span class="curso__meta">TodoCode</span><a class="link-sub" href="https://todocodeacademy.com/certificate/git-y-github-y5j/" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Git y GitHub">Ver certificado</a></li>
+            <li class="curso"><span class="curso__nombre">Desarrollo con IA</span><span class="curso__meta">BIG school</span><a class="link-sub" href="Imagenes/Certificado%20-%20Desarrollo%20con%20IA.png" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Desarrollo con IA">Ver certificado</a></li>
+            <li class="curso"><span class="curso__nombre">Python (Introducción, Para desarrolladores I y II)</span><span class="curso__meta">DataCamp</span><a class="link-sub" href="https://www.datacamp.com/statement-of-accomplishment/course/c87ba580e17914a9cec417075e1f404789fe5d83?raw=1" target="_blank" rel="noopener noreferrer" aria-label="Ver certificado de Python en DataCamp">Ver certificado</a></li>
           </ul>
         </div>
       </div>
@@ -494,36 +723,20 @@ ORDER BY Cantidad DESC;</pre>
 
   <section class="seccion" id="contacto" aria-labelledby="contacto-titulo">
     <div class="contenedor">
-      <div class="hablemos" data-reveal>
-        <h2 class="seccion__titulo hablemos__titulo" id="contacto-titulo">Busco mi primer trabajo como backend junior</h2>
-        <p class="hablemos__texto">Remoto, híbrido o presencial en Zona Norte. Disponibilidad inmediata.</p>
-        <a class="hablemos__mail" href="mailto:zentenojose123456@gmail.com">zentenojose123456@gmail.com</a>
-        <div class="hablemos__acciones">
-          <button class="btn btn--secundario" type="button" hidden data-copiar-mail="zentenojose123456@gmail.com">Copiar mail</button>
-          <a class="btn btn--primario" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a>
-          <a class="btn btn--secundario" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a class="btn btn--secundario" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </div>
-        <p class="sr-only" role="status" aria-live="polite" data-copiar-estado></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="seccion seccion--alt negocio" id="negocio" aria-labelledby="negocio-titulo">
-    <div class="contenedor">
-      <div class="negocio__grid" data-reveal>
-        <div>
-          <p class="etiqueta">Para tu negocio</p>
-          <h2 class="seccion__titulo negocio__titulo" id="negocio-titulo">¿Tenés un negocio? También hago webs y sistemas</h2>
-        </div>
-        <ul class="negocio__items">
-          <li class="negocio__item">Web para tu negocio</li>
-          <li class="negocio__item">Catálogo online</li>
-          <li class="negocio__item">Sistema de pedidos o turnos</li>
-        </ul>
-        <div class="negocio__acciones">
-          <a class="btn btn--secundario" href="negocios.html#cotizar">Cotizá tu proyecto</a>
-          <a class="btn btn--secundario" href="negocios.html">Ver servicios</a>
+      <div class="profundidad-marco">
+        <div class="profundidad-entrada">
+          <div class="hablemos profundidad-panel" data-profundidad>
+            <span class="lab-vidrio__reflejo" aria-hidden="true"></span>
+            <h2 class="seccion__titulo hablemos__titulo profundidad-capa--fondo" id="contacto-titulo">¿Necesitás una web o un sistema?</h2>
+            <p class="hablemos__texto profundidad-capa--fondo">¿Tenés un proyecto en mente? Contactame.</p>
+            <div class="hablemos__acciones profundidad-capa--frente">
+              <a class="btn btn--secundario btn--icono" href="mailto:zentenojose123456@gmail.com" aria-label="Enviar mail"><img src="iconos/gmail.svg" alt="" width="28" height="28"></a>
+              <a class="btn btn--secundario btn--icono" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><img src="iconos/github_dark.svg" alt="" width="28" height="28"></a>
+              <a class="btn btn--secundario btn--icono" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><img src="iconos/linkedin.svg" alt="" width="28" height="28"></a>
+              <a class="btn btn--secundario btn--icono" href="https://wa.me/5491124080590?text=Hola%20Jos%C3%A9%2C%20vi%20tu%20portafolio%20y%20quiero%20contarte%20una%20idea" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><img src="iconos/whatsapp.svg" alt="" width="28" height="28"></a>
+            </div>
+            <p class="hablemos__cv profundidad-capa--fondo">También busco mi primer trabajo como backend junior. <a class="link-sub" href="Archivos/CV_Jose_Zenteno.pdf" target="_blank" rel="noopener noreferrer">Ver CV</a></p>
+          </div>
         </div>
       </div>
     </div>
@@ -539,6 +752,7 @@ ORDER BY Cantidad DESC;</pre>
         <li><a class="ct" href="mailto:zentenojose123456@gmail.com"><img src="iconos/gmail.svg" alt="" width="18" height="18">Mail</a></li>
         <li><a class="ct" href="https://www.linkedin.com/in/jose-zenteno-357813235/" target="_blank" rel="noopener noreferrer"><img src="iconos/linkedin.svg" alt="" width="18" height="18">LinkedIn</a></li>
         <li><a class="ct" href="https://github.com/JoseZenteno269" target="_blank" rel="noopener noreferrer"><img src="iconos/github_dark.svg" alt="" width="18" height="18">GitHub</a></li>
+        <li><a class="ct" href="https://wa.me/5491124080590?text=Hola%20Jos%C3%A9%2C%20vi%20tu%20portafolio%20y%20quiero%20contarte%20una%20idea" target="_blank" rel="noopener noreferrer"><img src="iconos/whatsapp.svg" alt="" width="18" height="18">WhatsApp</a></li>
       </ul>
     </div>
     <p class="footer__legal">&copy; 2026 José Zenteno</p>
@@ -546,9 +760,13 @@ ORDER BY Cantidad DESC;</pre>
 </footer>
 
 <script src="JavaScript/nav.js" defer></script>
-<script src="JavaScript/portafolio.js" defer></script>
+<script src="JavaScript/fondo-codigo.js" defer></script>
+<script src="JavaScript/scramble.js" defer></script>
+<script src="JavaScript/carpeta.js" defer></script>
+<script src="JavaScript/libro.js" defer></script>
+<script src="JavaScript/vidrio.js" defer></script>
+<script src="JavaScript/profundidad.js" defer></script>
 <script src="JavaScript/mapa-github.js" defer></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
-<script type="module" src="JavaScript/codigo3d.js"></script>
+<script type="module" src="JavaScript/orbe.js"></script>
 </body>
 </html>
