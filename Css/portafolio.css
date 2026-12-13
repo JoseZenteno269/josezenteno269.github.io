@@ -396,3 +396,10 @@ body { isolation: isolate; --carpeta-top: calc(var(--nav-alto) + 1px); }
   .quien__dato-nombre, .statement__paso, .linea__fecha, .curso__meta, .curso .link-sub { font-size: .9375rem; }
   .linea__titulo { font-size: 1.125rem; }
 }
+
+/* Botones al pie de la hoja, al mismo nivel en todos los proyectos. */
+#proyectos .lab-carpeta--escritorio .lab-carpeta__hoja .lab-proyecto__links { align-self: end; }
+/* Costados con el doble de lo que queda arriba y abajo del texto (12px). */
+#proyectos .lab-carpeta--escritorio .lab-proyecto__links .btn { padding-inline: 24px; }
+/* Letras blancas en los botones de cada proyecto (pedido de José). */
+#proyectos .btn--primario[target] { color: #fff; }

@@ -39,6 +39,10 @@
   overflow-x: clip;
 }
 
+@media (min-height: 740px) {
+  .libro-portafolio .libro-fijo { box-sizing: border-box; padding-block: 16px; }
+}
+
 .libro-incrustado { margin-top: 12px; }
 #libro { scroll-margin-top: calc(-1 * var(--nav-alto)); }
 
@@ -344,9 +348,12 @@
   padding-top: 3px;
 }
 
-/* En ZUNOX, dejar el diagrama antes de los tags para que el botón siga debajo de ellos. */
-.libro-portafolio :is(.libro-tags, .libro-acciones) { order: 1; }
-.libro-portafolio .libro-acciones { margin-top: 0; }
+/* La segunda frase solo entra en pantallas con alto suficiente. */
+.libro-mas { display: none; }
+
+@media (min-height: 820px), (min-width: 560px) and (min-height: 740px) {
+  .libro-mas { display: inline; }
+}
 
 .libro-visor .btn {
   padding: 6px 10px;
@@ -474,8 +481,11 @@
 @media (min-width: 560px) and (min-height: 740px) {
   .libro-portafolio .libro-ficha {
     gap: 12px;
-    padding: 20px clamp(16px, 4cqi, 32px);
+    padding: 20px clamp(16px, 4cqi, 32px) clamp(16px, 4cqi, 32px);
   }
+
+  /* Más reserva para la ficha: el libro se angosta y deja aire bajo el header. */
+  .libro-portafolio { --libro-reserva-ficha: 27rem; }
 
   .libro-portafolio .libro-visor .libro-ficha p { font-size: 1rem; }
   .libro-portafolio .libro-diagrama { max-width: 28rem; }
@@ -552,3 +562,22 @@
     font-size: 1.25rem;
   }
 }
+
+/* Debajo de los botones, el mismo margen que a su izquierda (celular y celular acostado). */
+@media not all and (min-width: 560px) and (min-height: 740px) {
+  .libro-portafolio .libro-visor .libro-ficha { padding-bottom: 16px; }
+}
+
+@media (max-width: 360px) {
+  .libro-portafolio .libro-visor .libro-ficha { padding-bottom: 12px; }
+}
+
+/* Botón de 44px con texto de 17px: quedan unos 13px arriba y abajo, el doble a los costados. */
+.libro-portafolio .libro-visor .btn { padding-inline: 14px; }
+
+@media (min-width: 375px) {
+  .libro-portafolio .libro-visor .btn { padding-inline: 27px; }
+}
+/* Mismo hover (borde que gira) que el resto de los botones. */
+.libro-portafolio .libro-visor .btn::after { display: block; }
+.libro-portafolio .libro-visor .btn--primario:is(:hover, :focus-visible) { --boton-fondo: var(--acento); }
