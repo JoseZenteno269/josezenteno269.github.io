@@ -333,7 +333,13 @@ body { isolation: isolate; --carpeta-top: calc(var(--nav-alto) + 1px); }
 .pie { padding-block: 32px; border-top: 1px solid var(--borde); position: relative; }
 .pie__fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .pie__links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.pie__link { color: var(--texto-suave); text-decoration: none; }
+.pie__link:hover, .pie__link:focus-visible { color: var(--texto); }
 .pie .footer__legal { margin-top: 12px; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .pie__link { display: inline-flex; align-items: center; min-height: 44px; padding-block: 8px; }
+}
 
 @media (max-width: 479px) {
   .seccion { padding-block: 52px; }
